@@ -1,0 +1,4425 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Fazz Nak Gambar — Galeri Album</title>
+<meta name="theme-color" content="#060a07">
+<style>
+:root{
+  --bg:#060a07;
+  --glass:rgba(10,16,12,.76);
+  --glass2:rgba(7,12,9,.94);
+  --border:rgba(255,255,255,.13);
+  --border2:rgba(255,255,255,.08);
+  --lime:#b4f13a;
+  --cta:#ff5a3c;
+  --wa:#22c55e;
+  --text:#f8fafc;
+  --muted:#b4c0b8;
+  --bg-x:56%;
+  --bg-y:16%;
+  --bg-blur:0px;
+  --bg-dim:.46;
+  --cols:4;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  min-height:100%;width:100%;
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  overflow-x:clip;line-height:1.45;-webkit-font-smoothing:antialiased;
+}
+body.lb-open{overflow:hidden;touch-action:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:inherit;text-decoration:none}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px}
+.hide{display:none!important}
+
+/* Background tema asal */
+#bgLayer{
+  position:fixed;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:var(--bg-x) var(--bg-y);
+  filter:blur(var(--bg-blur));z-index:0;pointer-events:none;display:block;
+}
+#bgScrim{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(5,9,6,.82) 0%,rgba(5,9,6,var(--bg-dim)) 55%,rgba(5,9,6,.36) 100%),
+    linear-gradient(180deg,rgba(5,9,6,.52) 0%,rgba(5,9,6,.2) 34%,rgba(5,9,6,.78) 100%);
+}
+#appShell{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column}
+.container{width:100%;max-width:1440px;margin:0 auto;padding:0 clamp(12px,3vw,28px)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 14px;min-height:36px;border-radius:999px;
+  font-size:12.5px;font-weight:700;white-space:nowrap;transition:.16s ease;
+}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn-cta{background:var(--cta);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.38)}
+.btn-cta:hover:not(:disabled){filter:brightness(1.06)}
+.btn-lime{background:var(--lime);color:#080d09;font-weight:800}
+.btn-wa{background:var(--wa);color:#052e16;font-weight:800;box-shadow:0 8px 22px rgba(34,197,94,.26)}
+.btn-glass{background:rgba(16,24,18,.74);border:1px solid var(--border);color:#f1f5f9;backdrop-filter:blur(10px)}
+.btn-glass:hover:not(:disabled){background:rgba(28,40,31,.9)}
+.btn-fav-on{background:rgba(255,90,60,.18);border:1px solid rgba(255,90,60,.55);color:#ffd2c9}
+.btn-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.5);color:#fca5a5}
+.btn-danger:hover:not(:disabled){background:rgba(239,68,68,.26)}
+.btn-sm{padding:6px 11px;min-height:32px;font-size:12px}
+.btn-icon{
+  width:34px;height:34px;padding:0;border-radius:50%;
+  display:inline-grid;place-items:center;flex-shrink:0;
+  background:rgba(16,24,18,.8);border:1px solid var(--border);color:#e2e8f0;
+  transition:.16s ease;
+}
+.btn-icon:hover{background:rgba(28,40,31,.95);border-color:rgba(255,255,255,.28)}
+.btn-copy.copied{border-color:var(--lime)!important;color:var(--lime)!important;background:rgba(180,241,58,.18)!important}
+
+/* Header */
+.site-header{
+  position:sticky;top:0;z-index:40;
+  background:rgba(7,11,8,.84);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border2);
+}
+.header-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;min-height:62px;padding:8px 0;
+}
+.hdr-left{display:flex;align-items:center;gap:10px;min-width:0}
+.hdr-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.brand-link{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-link.no-nav{cursor:default}
+.logo{
+  width:38px;height:38px;flex-shrink:0;
+  background:var(--cta);color:#fff;
+  display:grid;place-items:center;font-weight:900;font-size:13px;
+  border-radius:11px;box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.brand-txt{min-width:0;display:flex;flex-direction:column}
+.brand-name{font-size:15px;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--lime);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sync-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;
+  color:#dce6df;background:rgba(180,241,58,.08);border:1px solid rgba(180,241,58,.24);
+  white-space:nowrap;
+}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);flex-shrink:0}
+.sync-pill.err{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.12);color:#fecaca}
+.sync-pill.err .sync-dot{background:#ef4444}
+.sync-pill.busy .sync-dot{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinning{animation:spin .7s linear infinite}
+
+@media(max-width:640px){
+  .hide-xs{display:none!important}
+  .brand-sub{display:none}
+  .brand-name{font-size:14px}
+  .sync-pill{display:none}
+}
+
+/* Main */
+main{flex:1;padding:clamp(16px,2.8vw,28px) 0 42px}
+.page-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;margin-bottom:16px;
+}
+.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eyebrow{
+  display:inline-block;padding:4px 11px;border-radius:999px;
+  font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--lime);background:rgba(180,241,58,.12);border:1px solid rgba(180,241,58,.32);
+  margin-bottom:8px;
+}
+.h1{font-size:clamp(24px,3.8vw,38px);font-weight:900;line-height:1.1;letter-spacing:-.02em}
+.sub-txt{font-size:13px;color:var(--muted);margin-top:5px}
+
+/* Toolbar */
+.toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;padding:10px 12px;margin-bottom:16px;
+  border-radius:16px;background:var(--glass);border:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.tb-left,.tb-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tb-right{margin-left:auto}
+.search-inp{
+  width:clamp(160px,24vw,260px);padding:7px 14px;border-radius:999px;
+  background:rgba(5,9,6,.72);border:1px solid var(--border);
+  color:#fff;font-size:12.5px;outline:none;
+}
+.search-inp:focus{border-color:var(--lime)}
+.count-txt{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+/* Grid Controls */
+.grid-ctrls{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.grid-lbl{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.preset-grp{
+  display:inline-flex;gap:2px;padding:3px;border-radius:999px;
+  background:rgba(0,0,0,.38);border:1px solid var(--border2);
+}
+.preset-btn{
+  padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:800;color:#cbd5d1;
+  transition:.14s ease;
+}
+.preset-btn:hover{color:#fff}
+.preset-btn.active{background:var(--lime);color:#080d09}
+.slider{width:clamp(60px,8vw,105px);accent-color:var(--lime);cursor:pointer}
+.custom-col-inp{
+  width:52px;padding:4px 6px;border-radius:999px;
+  background:rgba(5,9,6,.82);border:1px solid var(--border);
+  color:#fff;font-size:11.5px;font-weight:800;text-align:center;outline:none;
+  font-variant-numeric:tabular-nums;
+}
+.custom-col-inp:focus{border-color:var(--lime)}
+.readout{
+  font-size:12px;font-weight:900;color:var(--lime);
+  min-width:40px;text-align:right;font-variant-numeric:tabular-nums;
+}
+@media(max-width:740px){
+  .toolbar{align-items:stretch}
+  .tb-right{margin-left:0;width:100%;justify-content:space-between}
+  .search-inp{flex:1;width:auto}
+  .grid-lbl{display:none}
+}
+
+/* Drop hint bar inside album (Admin only) */
+.drop-zone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:18px 16px;margin-bottom:16px;border-radius:16px;text-align:center;
+  background:rgba(180,241,58,.06);border:1.5px dashed rgba(180,241,58,.4);
+  color:#dce6df;font-size:13px;cursor:pointer;transition:.16s ease;
+}
+.drop-zone:hover,.drop-zone.drag-over{
+  background:rgba(180,241,58,.15);border-color:var(--lime);
+}
+.drop-zone strong{color:var(--lime)}
+#photosView.drag-over .photo-grid{outline:2px dashed var(--lime);outline-offset:8px;border-radius:14px}
+
+/* Albums Grid */
+.albums-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+@media(max-width:1024px){.albums-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.albums-grid{grid-template-columns:1fr}}
+.album-card{
+  display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+  background:var(--glass);border:1px solid var(--border);
+  backdrop-filter:blur(12px);transition:transform .16s ease,border-color .16s ease;
+}
+.album-card:hover{transform:translateY(-2px);border-color:rgba(180,241,58,.4)}
+.alb-cover{
+  position:relative;aspect-ratio:16/10;background:#0a120c;
+  cursor:pointer;overflow:hidden;
+}
+.alb-cover img{
+  width:100%;height:100%;object-fit:cover;object-position:center 20%;
+  display:block;transition:transform .28s ease;
+}
+.album-card:hover .alb-cover img{transform:scale(1.03)}
+.alb-empty-cover{
+  width:100%;height:100%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 35%,rgba(180,241,58,.14),rgba(6,10,7,.95));
+  color:var(--muted);font-size:12.5px;font-weight:700;
+}
+.alb-ov{
+  position:absolute;inset:0;padding:10px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(5,9,6,.32),transparent 42%,rgba(5,9,6,.72));
+  pointer-events:none;
+}
+.alb-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.chip{
+  padding:2px 9px;border-radius:999px;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.chip.live,.chip.published{background:rgba(180,241,58,.2);color:var(--lime);border:1px solid rgba(180,241,58,.45)}
+.chip.draft{background:rgba(250,204,21,.2);color:#fde047;border:1px solid rgba(250,204,21,.45)}
+.chip.hidden{background:rgba(239,68,68,.22);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.cnt-chip{
+  align-self:flex-start;background:var(--lime);color:#080d09;
+  font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
+}
+.alb-body{padding:13px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.alb-title{font-size:16px;font-weight:900;line-height:1.25;word-break:break-word}
+.alb-meta{font-size:12px;color:var(--muted)}
+.alb-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.alb-actions .btn{flex:1 1 auto}
+
+/* Photo Grid — bersih tanpa titik select */
+.photo-grid{
+  display:grid;
+  grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));
+  gap:clamp(3px,.8vw,10px);
+}
+.p-card{
+  position:relative;aspect-ratio:1/1;border-radius:clamp(5px,.9vw,10px);
+  overflow:hidden;background:#0d150f;border:1px solid rgba(255,255,255,.08);
+  cursor:pointer;transition:opacity .15s ease,border-color .15s ease,box-shadow .15s ease;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.p-card img{
+  width:100%;height:100%;object-fit:cover;object-position:center 20%;
+  display:block;pointer-events:none;transition:opacity .15s ease;
+}
+.p-card:hover{border-color:rgba(255,255,255,.28)}
+/* Select mode: hanya border hijau tajam tanpa sebarang tick/bulatan */
+.photo-grid.select-mode .p-card:not(.is-sel){opacity:.68}
+.photo-grid.select-mode .p-card:not(.is-sel):hover{opacity:1;border-color:rgba(180,241,58,.45)}
+.p-card.is-sel{
+  border-color:var(--lime);
+  box-shadow:0 0 0 1px var(--lime),0 0 14px rgba(180,241,58,.24);
+  opacity:1!important;
+}
+.p-card.is-sel::after{
+  content:'';position:absolute;inset:0;border:3px solid var(--lime);
+  border-radius:inherit;pointer-events:none;z-index:3;
+}
+.photo-grid.dense .p-card.is-sel::after{border-width:2px}
+/* Favorite indicator — hanya muncul pada gambar yang difavoritkan */
+.p-fav{
+  position:absolute;top:6px;right:6px;z-index:2;pointer-events:none;
+  width:16px;height:16px;color:var(--cta);
+  filter:drop-shadow(0 1px 4px rgba(0,0,0,.85));
+}
+.p-ov{
+  position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;
+  display:flex;justify-content:space-between;align-items:center;gap:4px;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.74));
+  pointer-events:none;
+}
+.p-date{
+  font-size:10px;font-weight:600;color:rgba(241,245,249,.92);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  letter-spacing:.01em;
+}
+.photo-grid.dense .p-ov{display:none}
+.photo-grid.super-dense .p-fav{display:none}
+
+/* State Box */
+.state-box{
+  grid-column:1/-1;text-align:center;padding:36px 20px;border-radius:16px;
+  background:var(--glass);border:1px dashed var(--border);
+  backdrop-filter:blur(12px);color:var(--muted);
+}
+.state-box strong{display:block;color:#fff;font-size:16px;margin-bottom:6px}
+.state-tips{
+  max-width:560px;margin:14px auto 0;text-align:left;font-size:12.5px;line-height:1.55;
+  padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--border2);
+}
+.state-tips ol{padding-left:18px;margin-top:6px}
+.state-tips li{margin-bottom:4px}
+.state-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.spinner{
+  width:28px;height:28px;margin:0 auto 12px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.15);border-top-color:var(--lime);
+  animation:spin .75s linear infinite;
+}
+
+/* Bulk Bar */
+.bulk-bar{
+  position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  padding:8px 10px;border-radius:999px;max-width:calc(100vw - 18px);
+  background:rgba(7,12,9,.94);border:1px solid rgba(180,241,58,.45);
+  backdrop-filter:blur(16px);box-shadow:0 16px 40px rgba(0,0,0,.62);
+}
+.bulk-cnt{font-size:12px;font-weight:800;color:var(--lime);padding:0 6px;white-space:nowrap}
+body.has-bulk main{padding-bottom:96px}
+
+/* Footer */
+.site-footer{
+  margin-top:auto;border-top:1px solid var(--border2);
+  background:rgba(6,10,7,.84);backdrop-filter:blur(10px);padding:14px 0;
+}
+.footer-inner{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px;font-size:12.5px;color:var(--muted);
+}
+.footer-inner strong{color:#fff}
+
+/* Modals (umum) */
+.modal{
+  position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+  padding:clamp(8px,2vw,20px);background:rgba(3,6,4,.84);backdrop-filter:blur(8px);
+}
+.modal.open{display:flex}
+.panel{
+  width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;
+  border-radius:20px;background:var(--glass2);border:1px solid var(--border);
+  box-shadow:0 24px 64px rgba(0,0,0,.65);padding:18px;
+}
+.m-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.m-title{font-size:15.5px;font-weight:900}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.field label{font-size:12px;font-weight:700;color:#dce6df}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+.inp{
+  width:100%;padding:9px 12px;border-radius:11px;
+  background:#081009;border:1px solid var(--border);
+  color:#fff;font-size:13.5px;outline:none;
+}
+.inp:focus{border-color:var(--lime)}
+.inp:disabled{opacity:.6;cursor:not-allowed}
+.hint{font-size:11.5px;color:var(--muted)}
+.msg{font-size:12px;font-weight:700;min-height:18px;margin-top:6px}
+.msg.err{color:#fca5a5}.msg.ok{color:var(--lime)}
+.diag{
+  padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.45;
+  background:rgba(255,255,255,.05);border:1px solid var(--border2);color:#dce6df;
+  margin-top:8px;word-break:break-word;
+}
+.diag.ok{background:rgba(180,241,58,.1);border-color:rgba(180,241,58,.4);color:#ecfccb}
+.diag.err{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.45);color:#fecaca}
+.sep{border:0;border-top:1px solid var(--border2);margin:14px 0}
+.chk-line{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#dce6df;cursor:pointer;margin:6px 0}
+.chk-line input{accent-color:var(--lime);width:16px;height:16px}
+.pwd-wrap{position:relative}
+.eye-btn{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted);
+}
+
+/* Progress bar */
+.prog-wrap{
+  width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.1);
+  overflow:hidden;margin-top:10px;
+}
+.prog-bar{height:100%;width:0;background:var(--lime);transition:width .2s ease}
+
+/* Modal z-index layering */
+#lightboxModal{z-index:85}
+#adminModal{z-index:88}
+#albumModal{z-index:90}
+#uploadModal{z-index:92}
+#dlModal{z-index:94}
+#confirmModal{z-index:96}
+
+/* ===================================================
+   LIGHTBOX FULLSCREEN BORDERLESS & MINIMALIST
+   =================================================== */
+#lightboxModal{
+  padding:0;
+  background:#000;
+  backdrop-filter:none;
+}
+.lb-shell{
+  position:fixed;inset:0;width:100%;height:100dvh;
+  background:transparent;overflow:hidden;
+}
+.lb-media{
+  position:absolute;inset:0;width:100%;height:100%;
+  overflow:hidden;touch-action:none;background:transparent;
+  cursor:grab;user-select:none;-webkit-user-select:none;
+}
+.lb-media.is-dragging{cursor:grabbing}
+.lb-media.is-zoomed{
+  touch-action:pan-x pan-y;cursor:default;
+}
+.lb-track{
+  position:absolute;inset:0;width:100%;height:100%;
+  transform:translate3d(0,0,0);
+  will-change:transform;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.lb-slot{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:transparent;
+  transform:translate3d(0,0,0);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.lb-slot.is-loading::before{
+  content:'';position:absolute;width:28px;height:28px;border-radius:50%;
+  border:2.5px solid rgba(255,255,255,.16);border-top-color:var(--lime);
+  animation:spin .68s linear infinite;z-index:0;pointer-events:none;
+}
+.lb-slot img{
+  position:relative;z-index:1;
+  display:block;width:100%;height:100%;max-width:100vw;max-height:100dvh;
+  object-fit:contain;border:0;border-radius:0;margin:0;padding:0;
+  user-select:none;-webkit-user-drag:none;-webkit-user-select:none;
+}
+.lb-slot.is-zoomed{
+  overflow:auto;display:flex;align-items:flex-start;justify-content:flex-start;
+  touch-action:pan-x pan-y;
+}
+.lb-slot.is-zoomed img{
+  width:200%;height:auto;max-width:none;max-height:none;flex-shrink:0;
+}
+.lb-top{
+  position:absolute;top:0;left:0;right:0;z-index:4;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:max(12px,env(safe-area-inset-top)) 14px 32px;
+  background:linear-gradient(180deg,rgba(0,0,0,.64) 0%,rgba(0,0,0,.22) 55%,transparent 100%);
+  pointer-events:none;transition:opacity .22s ease;
+}
+.lb-top > *{pointer-events:auto}
+.lb-cnt{
+  font-size:12.5px;font-weight:700;color:rgba(255,255,255,.88);
+  letter-spacing:.03em;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 4px rgba(0,0,0,.7);
+}
+.lb-close{
+  width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;color:#fff;font-size:15px;
+  background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(8px);transition:.15s ease;
+}
+.lb-close:hover{background:rgba(255,255,255,.16)}
+.lb-nav{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:4;
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(0,0,0,.36);border:1px solid rgba(255,255,255,.16);
+  color:rgba(255,255,255,.92);font-size:24px;line-height:1;
+  display:grid;place-items:center;backdrop-filter:blur(6px);
+  transition:opacity .22s ease,background .15s ease,border-color .15s ease;
+}
+.lb-nav:hover{background:rgba(0,0,0,.65);border-color:rgba(180,241,58,.6);color:var(--lime)}
+.lb-prev{left:14px}.lb-next{right:14px}
+@media(hover:none),(max-width:720px){
+  .lb-nav{display:none!important}
+}
+.lb-bottom{
+  position:absolute;bottom:0;left:0;right:0;z-index:4;
+  padding:46px 14px max(12px,env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,rgba(0,0,0,.84) 0%,rgba(0,0,0,.44) 55%,transparent 100%);
+  pointer-events:none;transition:opacity .22s ease;
+}
+.lb-bottom > *{pointer-events:auto}
+.lb-info{
+  max-width:520px;margin:0 auto 10px;text-align:center;
+  text-shadow:0 1px 4px rgba(0,0,0,.75);
+}
+.lb-filename{
+  font-size:13px;font-weight:700;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lb-meta{
+  font-size:11px;color:rgba(255,255,255,.72);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;
+}
+.lb-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  max-width:380px;margin:0 auto;gap:4px;
+}
+.lb-act{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:7px 4px;border-radius:12px;color:rgba(255,255,255,.88);
+  font-size:10.5px;font-weight:600;letter-spacing:.01em;
+  transition:.15s ease;
+}
+.lb-act:hover{background:rgba(255,255,255,.1)}
+.lb-act:active{transform:scale(.94)}
+.lb-act svg{width:21px;height:21px;display:block}
+.lb-act.is-fav{color:var(--cta)}
+.lb-act.is-fav svg{fill:var(--cta);stroke:var(--cta)}
+.lb-act.is-sel{color:var(--lime)}
+.lb-act.is-sel svg{stroke:var(--lime);fill:rgba(180,241,58,.18)}
+.lb-shell.ui-hidden .lb-top,
+.lb-shell.ui-hidden .lb-bottom,
+.lb-shell.ui-hidden .lb-nav{
+  opacity:0;pointer-events:none;
+}
+.lb-shell.ui-hidden .lb-top > *,
+.lb-shell.ui-hidden .lb-bottom > *{
+  pointer-events:none;
+}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;
+  padding:10px 18px;border-radius:999px;font-size:12.5px;font-weight:700;
+  background:#0c140e;border:1px solid rgba(180,241,58,.5);color:#ecfccb;
+  box-shadow:0 12px 32px rgba(0,0,0,.55);max-width:calc(100vw - 24px);text-align:center;
+}
+.toast.err{border-color:rgba(239,68,68,.65);color:#fecaca}
+
+/* Notice Bar */
+.notice-bar{
+  background:rgba(180,241,58,.15);border-bottom:1px solid rgba(180,241,58,.38);
+  color:#ecfccb;text-align:center;font-size:12.5px;font-weight:700;padding:8px 14px;
+}
+.logo{overflow:hidden}
+.logo.shape-circle{border-radius:50%}
+.logo.shape-square{border-radius:3px}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.notif-badge{
+  display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;
+  border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;
+  line-height:1;margin-left:2px;
+}
+
+/* Settings Wide Panel & Tabs (rekaan asal Fazz Nak Gambar) */
+.panel.wide{max-width:1080px}
+.adm-quickbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:10px 12px;border-radius:14px;background:rgba(180,241,58,.06);
+  border:1px solid rgba(180,241,58,.24);margin-bottom:12px;
+}
+.adm-quickbar .qb-left,.adm-quickbar .qb-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.atabs{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:10px;
+  border-bottom:1px solid var(--border2);
+}
+.atab{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  color:#cbd5d1;background:rgba(255,255,255,.05);border:1px solid var(--border2);
+  transition:.14s ease;
+}
+.atab:hover{background:rgba(255,255,255,.1);color:#fff}
+.atab.active{background:var(--lime);color:#080d09;border-color:var(--lime)}
+.atab .notif-badge{margin-left:0}
+.apane{display:none}.apane.active{display:block}
+.grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:740px){.grid-2{grid-template-columns:1fr 1fr}}
+.card-box{
+  padding:13px;border-radius:14px;background:rgba(255,255,255,.03);
+  border:1px solid var(--border2);margin-bottom:12px;
+}
+.card-box h4{
+  font-size:13px;font-weight:800;color:var(--lime);margin-bottom:8px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.field label.lbl-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sel,.ta{
+  width:100%;padding:9px 11px;border-radius:11px;background:#081009;
+  border:1px solid var(--border);color:#fff;font-size:13px;outline:none;font:inherit;
+}
+.sel:focus,.ta:focus{border-color:var(--lime)}
+.ta{min-height:82px;resize:vertical}
+.sw-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px;color:#dce6df;
+}
+.sw-row:last-child{border-bottom:none}
+.sw-row input[type=checkbox]{width:17px;height:17px;accent-color:var(--lime);flex-shrink:0;cursor:pointer}
+.sw-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.list-scroll{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding-right:2px}
+.m-row{
+  display:flex;align-items:center;gap:10px;padding:8px;border-radius:11px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border2);
+}
+.m-row.is-sel{border-color:rgba(180,241,58,.55);background:rgba(180,241,58,.08)}
+.m-row.is-unread{border-color:rgba(255,90,60,.55);background:rgba(255,90,60,.07)}
+.m-chk{width:18px;height:18px;accent-color:var(--lime);flex-shrink:0;cursor:pointer}
+.m-thumb{width:50px;height:38px;border-radius:7px;overflow:hidden;flex-shrink:0;background:#0a120d}
+.m-thumb img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.ev-pill{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+  font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;flex-shrink:0;
+}
+.ev-visit{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+.ev-download{background:rgba(180,241,58,.15);color:#d9f99d;border:1px solid rgba(180,241,58,.38)}
+.ev-favorite{background:rgba(255,90,60,.18);color:#fecaca;border:1px solid rgba(255,90,60,.4)}
+.ev-feedback{background:rgba(250,204,21,.16);color:#fde68a;border:1px solid rgba(250,204,21,.4)}
+.ev-test{background:rgba(148,163,184,.16);color:#e2e8f0;border:1px solid rgba(148,163,184,.35)}
+.drv-inp-wrap{position:relative}.drv-inp-wrap .inp{padding-right:42px}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fp-btn{
+  padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;
+  color:#cbd5d1;background:rgba(255,255,255,.05);border:1px solid var(--border2);
+}
+.fp-btn.active{background:var(--cta);color:#fff;border-color:rgba(255,255,255,.22)}
+.reply-box{margin-top:6px;display:flex;gap:6px;width:100%}
+.reply-box .inp{padding:6px 10px;font-size:12px}
+.color-pick{width:52px;height:34px;border:1px solid var(--border);border-radius:8px;background:#081009;padding:2px;cursor:pointer}
+.range-inp{width:100%;accent-color:var(--lime);cursor:pointer}
+.mini-steps{font-size:12px;color:var(--muted);line-height:1.65}
+.mini-steps ol{padding-left:18px;margin-top:4px}
+.mini-steps li{margin-bottom:4px}
+
+/* Feedback Wall (di bawah album) */
+.fb-section{
+  margin-top:34px;padding-top:22px;border-top:1px solid var(--border2);
+}
+.fb-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;margin-bottom:14px;
+}
+.fb-title{font-size:clamp(18px,2.4vw,22px);font-weight:900;letter-spacing:-.015em}
+.fb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:960px){.fb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fb-grid{grid-template-columns:1fr}}
+.rev-card{
+  padding:14px;border-radius:14px;background:var(--glass);border:1px solid var(--border2);
+  backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:8px;
+}
+.rev-card.pinned{border-color:rgba(180,241,58,.45);background:rgba(180,241,58,.06)}
+.rev-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.rev-name{font-size:13.5px;font-weight:800;color:#fff}
+.rev-meta{font-size:11px;color:var(--muted)}
+.rev-stars{color:#facc15;font-size:13px;letter-spacing:1px;white-space:nowrap}
+.rev-txt{font-size:13px;color:#e2e8f0;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.rev-reply{
+  padding:8px 10px;border-radius:8px;background:rgba(5,9,6,.55);
+  border-left:3px solid var(--lime);font-size:12px;color:#dce6df;
+}
+.rev-reply strong{color:var(--lime);display:block;font-size:11px;margin-bottom:2px}
+.star-btn{font-size:26px;color:rgba(255,255,255,.22);padding:0 3px;line-height:1;transition:.12s ease}
+.star-btn.active{color:#facc15}
+.star-btn:hover{transform:scale(1.08)}
+.fb-empty{
+  grid-column:1/-1;text-align:center;padding:24px 16px;border-radius:14px;
+  background:rgba(10,16,12,.55);border:1px dashed var(--border);color:var(--muted);font-size:13px;
+}
+
+/* Modal z-index tambahan */
+#feedbackModal{z-index:89}
+</style>
+</head>
+<body>
+<img id="bgLayer" alt="" aria-hidden="true">
+<div id="bgScrim" aria-hidden="true"></div>
+
+<div id="appShell">
+  <div id="noticeBar" class="notice-bar hide"></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="hdr-left">
+        <button type="button" id="backBtn" class="btn btn-glass btn-sm hide">← <span class="hide-xs">Album</span></button>
+        <a href="#" id="brandLink" class="brand-link">
+          <div id="hdrLogo" class="logo">FNG</div>
+          <div class="brand-txt">
+            <span id="hdrBrand" class="brand-name">Fazz Nak Gambar</span>
+            <span id="hdrSub" class="brand-sub">MUHAMMAD FAZARI BIN SAPARIDIN</span>
+          </div>
+        </a>
+      </div>
+      <div class="hdr-right">
+        <span id="syncPill" class="sync-pill busy"><span class="sync-dot"></span><span id="syncTxt">Menyambung...</span></span>
+        <button type="button" id="refreshBtn" class="btn-icon" title="Refresh dari Google Drive" aria-label="Refresh">↻</button>
+        <button type="button" id="copyAlbBtn" class="btn btn-glass btn-sm btn-copy hide">Salin Link</button>
+        <button type="button" id="adminBtn" class="btn btn-glass btn-sm">🔒 <span class="hide-xs">Admin</span><span id="admHdrBadge" class="notif-badge hide">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SENARAI ALBUM -->
+    <section id="albumsView">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">Galeri Google Drive</span>
+          <h1 class="h1">Album Gambar</h1>
+          <p class="sub-txt">Pilih album untuk lihat gambar, disusun ikut tarikh dicipta (<em>date created</em>).</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" id="albNewBtn" class="btn btn-cta hide">+ Cipta Album</button>
+          <button type="button" id="albUploadBtn" class="btn btn-lime hide">+ Upload Gambar</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tb-left">
+          <button type="button" id="albSortBtn" class="btn btn-glass btn-sm">Terbaru ↓</button>
+          <span id="albCount" class="count-txt">0 album</span>
+        </div>
+        <div class="tb-right">
+          <input id="albSearch" type="search" class="search-inp" placeholder="Cari album..." autocomplete="off">
+        </div>
+      </div>
+
+      <div id="albumsGrid" class="albums-grid"></div>
+    </section>
+
+    <!-- GAMBAR DALAM ALBUM -->
+    <section id="photosView" class="hide">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" id="curAlbMeta">Album</span>
+          <h1 class="h1" id="curAlbTitle">—</h1>
+          <p class="sub-txt" id="curAlbSub">0 gambar • disusun ikut tarikh dicipta</p>
+        </div>
+        <div id="phoAdmActions" class="head-actions hide">
+          <button type="button" id="phoUpBtn" class="btn btn-lime btn-sm">+ Upload Gambar</button>
+          <button type="button" id="phoEditAlbBtn" class="btn btn-glass btn-sm">Edit Album</button>
+          <button type="button" id="phoDelAlbBtn" class="btn btn-danger btn-sm">Padam Album</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tb-left">
+          <button type="button" id="phoSortBtn" class="btn btn-glass btn-sm">Terbaru ↓</button>
+          <button type="button" id="selectModeBtn" class="btn btn-glass btn-sm">Select</button>
+          <button type="button" id="favFilterBtn" class="btn btn-glass btn-sm" title="Tapis gambar favorite">♡ <span id="favFilterCnt">Favorite</span></button>
+          <span id="phoCount" class="count-txt">0 gambar</span>
+        </div>
+        <div class="tb-right">
+          <div class="grid-ctrls">
+            <span class="grid-lbl">GRID</span>
+            <div class="preset-grp" id="gridPresets">
+              <button type="button" class="preset-btn" data-c="2">2×2</button>
+              <button type="button" class="preset-btn" data-c="4">4×4</button>
+              <button type="button" class="preset-btn" data-c="9">9×9</button>
+              <button type="button" class="preset-btn" data-c="12">12×12</button>
+            </div>
+            <input id="gridSlider" type="range" min="1" max="20" value="4" class="slider" aria-label="Saiz grid">
+            <input id="gridCustom" type="number" min="1" max="20" value="4" class="custom-col-inp" title="Taip nombor lajur (1–20)" aria-label="Custom lajur">
+            <span id="gridReadout" class="readout">4×4</span>
+          </div>
+        </div>
+      </div>
+
+      <label id="phoDropHint" class="drop-zone hide">
+        <span><strong>Klik atau tarik gambar ke sini</strong> untuk upload terus ke album ini (Google Drive)</span>
+        <span class="hint">Boleh pilih banyak gambar sekali. Tarikh dicipta asal fail dikekalkan.</span>
+        <input id="phoUpInput" type="file" accept="image/*" multiple class="hide">
+      </label>
+
+      <div id="photosGrid" class="photo-grid"></div>
+
+      <!-- Feedback Wall -->
+      <section id="fbSection" class="fb-section">
+        <div class="fb-head">
+          <div>
+            <h2 class="fb-title">Feedback &amp; Ulasan</h2>
+            <p class="sub-txt">Kongsi pendapat anda tentang gambar album ini. <strong id="fbAvgTxt" style="color:#facc15"></strong></p>
+          </div>
+          <div class="head-actions">
+            <button type="button" id="openFbBtn" class="btn btn-cta btn-sm">★ Hantar Feedback</button>
+          </div>
+        </div>
+        <div class="filter-pills" id="fbSortPills">
+          <button type="button" class="fp-btn active" data-fbs="newest">Terbaru</button>
+          <button type="button" class="fp-btn" data-fbs="top">Rating Tertinggi</button>
+        </div>
+        <div id="fbGrid" class="fb-grid"></div>
+        <div id="fbMoreWrap" class="hide" style="text-align:center;margin-top:14px">
+          <button type="button" id="fbMoreBtn" class="btn btn-glass btn-sm">Tunjuk Lagi</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong id="ftrBrand">© 2026 Fazz Nak Gambar</strong> • <span id="ftrName">MUHAMMAD FAZARI BIN SAPARIDIN</span></div>
+      <a id="ftrWaBtn" href="https://wa.me/601154310610?text=Hi%20Fazz%20Nak%20Gambar%2C%20saya%20nak%20tanya%20pasal%20servis%20fotografi." target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">WhatsApp • 01154310610</a>
+    </div>
+  </footer>
+</div>
+
+<!-- Bulk Bar -->
+<div id="bulkBar" class="bulk-bar hide">
+  <span id="bulkCnt" class="bulk-cnt">0 dipilih</span>
+  <button type="button" id="bulkAllBtn" class="btn btn-glass btn-sm">Semua</button>
+  <button type="button" id="bulkDlBtn" class="btn btn-lime btn-sm">Download</button>
+  <button type="button" id="bulkDelBtn" class="btn btn-danger btn-sm hide">Padam</button>
+  <button type="button" id="bulkClrBtn" class="btn btn-glass btn-sm">Batal</button>
+</div>
+
+<!-- Lightbox Borderless Fullscreen & Minimalist -->
+<div id="lightboxModal" class="modal" role="dialog" aria-modal="true" aria-label="Paparan gambar penuh">
+  <div id="lbShell" class="lb-shell">
+    <div id="lbMedia" class="lb-media">
+      <div id="lbTrack" class="lb-track">
+        <div class="lb-slot" data-slot="0"><img alt="" decoding="async" referrerpolicy="no-referrer"></div>
+        <div class="lb-slot" data-slot="1"><img alt="" decoding="async" referrerpolicy="no-referrer"></div>
+        <div class="lb-slot" data-slot="2"><img alt="" decoding="async" referrerpolicy="no-referrer"></div>
+      </div>
+    </div>
+
+    <div class="lb-top">
+      <span id="lbCnt" class="lb-cnt">1 / 1</span>
+      <button type="button" class="lb-close" data-close="lightboxModal" aria-label="Tutup">✕</button>
+    </div>
+
+    <button type="button" id="lbPrev" class="lb-nav lb-prev" aria-label="Gambar sebelum">‹</button>
+    <button type="button" id="lbNext" class="lb-nav lb-next" aria-label="Gambar seterusnya">›</button>
+
+    <div class="lb-bottom">
+      <div class="lb-info">
+        <div id="lbFile" class="lb-filename">—</div>
+        <div id="lbMeta" class="lb-meta">—</div>
+      </div>
+      <div class="lb-bar">
+        <button type="button" id="lbDlBtn" class="lb-act" aria-label="Download gambar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>Download</span>
+        </button>
+        <button type="button" id="lbShareBtn" class="lb-act" aria-label="Share gambar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span>Share</span>
+        </button>
+        <button type="button" id="lbFavBtn" class="lb-act" aria-label="Favorite gambar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>Favorite</span>
+        </button>
+        <button type="button" id="lbSelBtn" class="lb-act" aria-label="Select gambar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></svg>
+          <span id="lbSelLbl">Select</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Download / Save to Gallery Modal -->
+<div id="dlModal" class="modal" role="dialog" aria-modal="true" aria-label="Muat turun gambar">
+  <div class="panel" style="max-width:420px">
+    <div class="m-head">
+      <span id="dlTitle" class="m-title">Menyediakan Gambar</span>
+      <button type="button" id="dlCloseX" class="btn-icon" aria-label="Tutup">✕</button>
+    </div>
+    <p id="dlStatus" style="font-size:13px;color:#dce6df;line-height:1.5">Menyediakan fail gambar...</p>
+    <div id="dlProgWrap" class="prog-wrap">
+      <div id="dlProgBar" class="prog-bar"></div>
+    </div>
+    <p id="dlNote" class="hint" style="margin-top:10px"></p>
+    <div id="dlBtns" style="display:flex;flex-direction:column;gap:8px;margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- Admin & Settings Modal (Rekaan asal Fazz Nak Gambar) -->
+<div id="adminModal" class="modal" role="dialog" aria-modal="true" aria-label="Mod Admin dan Tetapan">
+  <div id="adminPanel" class="panel">
+    <div class="m-head">
+      <span class="m-title" id="admTitle">Mod Admin</span>
+      <button type="button" class="btn-icon" data-close="adminModal" aria-label="Tutup">✕</button>
+    </div>
+
+    <!-- Login Pane -->
+    <div id="admLoginPane">
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">
+        Masukkan <strong>ADMIN_SECRET</strong> daripada <code>Code.gs</code> untuk buka panel <strong>Settings</strong> penuh, cipta/edit album, upload gambar, padam fail, dan semak notifikasi pelawat. Disimpan sementara dalam tab ini sahaja.
+      </p>
+      <form id="adminForm" novalidate>
+        <div class="pwd-wrap">
+          <input id="adminPwd" type="password" class="inp" placeholder="Masukkan ADMIN_SECRET" autocomplete="off">
+          <button type="button" id="eyeBtn" class="eye-btn" aria-label="Tunjuk password">👁</button>
+        </div>
+        <p id="adminMsg" class="msg err"></p>
+        <button type="submit" class="btn btn-cta" style="width:100%;margin-top:6px">Buka Mod Admin &amp; Settings</button>
+      </form>
+    </div>
+
+    <!-- Active Full Settings Pane -->
+    <div id="admActivePane" class="hide">
+      <div class="adm-quickbar">
+        <div class="qb-left">
+          <button type="button" id="admNewAlbBtn" class="btn btn-cta btn-sm">+ Cipta Album</button>
+          <button type="button" id="admOpenUpBtn" class="btn btn-lime btn-sm">+ Upload Gambar</button>
+        </div>
+        <div class="qb-right">
+          <span class="hint" id="admDevId" style="font-weight:700"></span>
+          <button type="button" id="admLockBtn" class="btn btn-danger btn-sm">Kunci Admin</button>
+        </div>
+      </div>
+
+      <div class="atabs">
+        <button type="button" class="atab active" data-at="brand">Branding &amp; BG</button>
+        <button type="button" class="atab" data-at="photos">Foto &amp; Upload</button>
+        <button type="button" class="atab" data-at="features">Ciri &amp; Kongsi</button>
+        <button type="button" class="atab" data-at="notify">Notifikasi &amp; Feedback <span id="admTabBadge" class="notif-badge hide">0</span></button>
+        <button type="button" class="atab" data-at="security">Keselamatan &amp; Data</button>
+        <button type="button" class="atab" data-at="drive">Google Drive</button>
+      </div>
+
+      <!-- TAB 1: BRANDING & BG -->
+      <div id="ap-brand" class="apane active">
+        <div class="card-box">
+          <h4>Latar Belakang (Full-Page Background) &amp; Diagnostik</h4>
+          <div id="bgDiag" class="diag">Menyemak latar belakang...</div>
+          <div class="grid-2">
+            <div class="field"><label for="sBgFile">Upload Background (IndexedDB)</label><input id="sBgFile" type="file" accept="image/*" class="inp"></div>
+            <div class="field"><label for="sBgPath">Path Fail Background</label><input id="sBgPath" class="inp" placeholder="DSC_6988_Original (1).jpg"></div>
+            <div class="field"><label class="lbl-row" for="sBgX"><span>Fokus X</span><span id="lBgX">56%</span></label><input id="sBgX" type="range" min="0" max="100" value="56" class="range-inp"></div>
+            <div class="field"><label class="lbl-row" for="sBgY"><span>Fokus Y</span><span id="lBgY">16%</span></label><input id="sBgY" type="range" min="0" max="100" value="16" class="range-inp"></div>
+            <div class="field"><label class="lbl-row" for="sBgDim"><span>Gelap (Scrim)</span><span id="lBgDim">46%</span></label><input id="sBgDim" type="range" min="10" max="85" value="46" class="range-inp"></div>
+            <div class="field"><label class="lbl-row" for="sBgBlur"><span>Blur</span><span id="lBgBlur">0px</span></label><input id="sBgBlur" type="range" min="0" max="16" value="0" class="range-inp"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button type="button" id="sBgResetBtn" class="btn btn-glass btn-sm">Reset Background</button>
+          </div>
+        </div>
+        <div class="card-box grid-2">
+          <div>
+            <div class="field"><label for="sBrand">Nama Jenama</label><input id="sBrand" class="inp"></div>
+            <div class="field"><label for="sName">Nama Jurugambar</label><input id="sName" class="inp"></div>
+            <div class="field"><label for="sWa">Nombor WhatsApp</label><input id="sWa" class="inp" placeholder="01154310610"></div>
+          </div>
+          <div>
+            <div class="field"><label for="sLogoFile">Upload Logo (IndexedDB)</label><input id="sLogoFile" type="file" accept="image/*" class="inp"></div>
+            <div class="field"><label for="sLogoShape">Bentuk Logo</label><select id="sLogoShape" class="sel"><option value="rounded">Rounded</option><option value="circle">Bulat (Circle)</option><option value="square">Petak (Square)</option></select></div>
+            <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">
+              <div class="field" style="margin:0"><label for="sAccent">Warna Utama</label><input id="sAccent" type="color" value="#ff5a3c" class="color-pick"></div>
+              <button type="button" id="sLogoResetBtn" class="btn btn-glass btn-sm">Reset Logo</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center">
+          <span id="sBrandMsg" class="msg ok" style="margin:0"></span>
+          <button type="button" id="sSaveBrand" class="btn btn-cta btn-sm">Simpan Branding &amp; BG</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: FOTO & UPLOAD -->
+      <div id="ap-photos" class="apane">
+        <div class="card-box grid-2">
+          <div class="field"><label for="sUpAlbum">Album Tujuan (Upload)</label><select id="sUpAlbum" class="sel"></select></div>
+          <div class="field"><label for="sUpFiles">Upload Banyak Gambar ke Drive</label><input id="sUpFiles" type="file" accept="image/*" multiple class="inp"></div>
+        </div>
+        <div id="sUpDiag" class="diag">Pilih album dan gambar untuk terus upload ke Google Drive.</div>
+        <div class="card-box">
+          <h4>
+            <span>Senarai Foto (<span id="sPhotoCnt">0</span>)</span>
+            <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <select id="sPhotoFilterAlb" class="sel" style="width:auto;min-width:140px;padding:5px 8px;font-size:11.5px"></select>
+              <button type="button" id="admSelAll" class="btn btn-glass btn-sm">Semua</button>
+              <button type="button" id="admSelClr" class="btn btn-glass btn-sm">Kosong</button>
+              <button type="button" id="admSelDl" class="btn btn-lime btn-sm">Download</button>
+              <button type="button" id="admSelDel" class="btn btn-danger btn-sm">Padam</button>
+            </span>
+          </h4>
+          <div id="sPhotoList" class="list-scroll"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CIRI & KONGSI -->
+      <div id="ap-features" class="apane">
+        <div class="card-box grid-2">
+          <div>
+            <div class="sw-row"><label for="tShare">Butang Salin Link Album</label><input id="tShare" type="checkbox"></div>
+            <div class="sw-row"><label for="tWa">Butang WhatsApp di Footer</label><input id="tWa" type="checkbox"></div>
+            <div class="sw-row"><label for="tDl">Benarkan Download Gambar</label><input id="tDl" type="checkbox"></div>
+          </div>
+          <div>
+            <div class="sw-row"><label for="tFav">Fungsi Favorite (♡)</label><input id="tFav" type="checkbox"></div>
+            <div class="sw-row"><label for="tFb">Ruangan Feedback Awam</label><input id="tFb" type="checkbox"></div>
+            <div class="sw-row"><label for="tNotice">Banner Pengumuman Atas</label><input id="tNotice" type="checkbox"></div>
+          </div>
+        </div>
+        <div class="card-box">
+          <div class="field" style="margin:0">
+            <label for="sNoticeTxt">Teks Banner Pengumuman</label>
+            <input id="sNoticeTxt" class="inp" placeholder="Contoh: Muat turun HD tersedia sehingga hujung minggu ini.">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center">
+          <span id="sFeatMsg" class="msg ok" style="margin:0"></span>
+          <button type="button" id="sSaveFeat" class="btn btn-cta btn-sm">Simpan Ciri</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: NOTIFIKASI & FEEDBACK -->
+      <div id="ap-notify" class="apane">
+        <div class="card-box">
+          <h4>Jenis Notifikasi Automatik</h4>
+          <div class="grid-2">
+            <div>
+              <div class="sw-row">
+                <label for="tNtfVisit"><strong>Masuk Web / Buka Album</strong><span class="sw-sub">Dihantar sekali setiap sesi pelawat bagi elak spam refresh</span></label>
+                <input id="tNtfVisit" type="checkbox">
+              </div>
+              <div class="sw-row">
+                <label for="tNtfDl"><strong>Download Gambar</strong><span class="sw-sub">Single atau bulk select (senarai nama fail &amp; jumlah)</span></label>
+                <input id="tNtfDl" type="checkbox">
+              </div>
+            </div>
+            <div>
+              <div class="sw-row">
+                <label for="tNtfFav"><strong>Favorite Gambar (♥)</strong><span class="sw-sub">Notifikasi bila pelawat tambah gambar ke Favorite</span></label>
+                <input id="tNtfFav" type="checkbox">
+              </div>
+              <div class="sw-row">
+                <label for="tNtfFb"><strong>Feedback Baru</strong><span class="sw-sub">Nama, bintang ★, komen &amp; album pelawat</span></label>
+                <input id="tNtfFb" type="checkbox">
+              </div>
+            </div>
+          </div>
+          <div class="sw-row" style="margin-top:4px;border-top:1px solid rgba(255,255,255,.06);padding-top:8px">
+            <label for="tNtfIgnoreAdm"><strong>Abaikan aktiviti Admin sendiri</strong><span class="sw-sub">Supaya anda tak terima alert bila tengah semak laman sendiri</span></label>
+            <input id="tNtfIgnoreAdm" type="checkbox">
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h4>Saluran Penghantaran Notifikasi ke Telefon Anda</h4>
+          <p class="hint" style="margin-bottom:10px;line-height:1.5">
+            Untuk terima alert daripada <strong>telefon pelawat lain</strong> di GitHub Pages, pilih salah satu saluran di bawah dan salin baris config ke dalam fail <code>index.html</code> (atau guna Apps Script supaya Token Telegram / Email kekal rahsia di server Google).
+          </p>
+
+          <div class="sw-row" style="margin-bottom:8px">
+            <label for="tNtfGas"><strong>1. Google Apps Script (Disyorkan — Gmail / Telegram Server / Sheet Log)</strong><span class="sw-sub">Guna URL <code>/exec</code> sedia ada. Token Telegram &amp; email disimpan selamat dalam <code>Code.gs</code></span></label>
+            <input id="tNtfGas" type="checkbox">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button type="button" id="sCopyGasSnippet" class="btn btn-glass btn-sm btn-copy">Salin Kod Tambahan Code.gs</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="sNtfyTopic"><strong>2. ntfy.sh Topic</strong> (App push percuma Android/iPhone)</label>
+              <input id="sNtfyTopic" class="inp" autocomplete="off" placeholder="Contoh: fazz-gallery-9x7k">
+              <span class="hint">Pasang app <strong>ntfy</strong> di telefon → Subscribe topik unik yang sama.</span>
+            </div>
+            <div class="field">
+              <label for="sWebhookUrl"><strong>3. Webhook URL</strong> (Discord / Make / Zapier)</label>
+              <input id="sWebhookUrl" type="url" class="inp" autocomplete="off" placeholder="https://discord.com/api/webhooks/...">
+              <span class="hint">Sokong Discord Webhook &amp; endpoint JSON biasa.</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button type="button" id="sNtfSaveBtn" class="btn btn-cta btn-sm">Simpan Tetapan Notifikasi</button>
+            <button type="button" id="sNtfTestBtn" class="btn btn-lime btn-sm">Uji Notification</button>
+            <button type="button" id="sBrowserNtfBtn" class="btn btn-glass btn-sm">Izin Notifikasi Browser</button>
+            <button type="button" id="sCopyNtfConstBtn" class="btn btn-glass btn-sm btn-copy">Salin Baris Config index.html</button>
+          </div>
+          <div id="notifDiag" class="diag">Belum diuji. Klik <strong>Uji Notification</strong> selepas simpan tetapan.</div>
+        </div>
+
+        <div class="card-box">
+          <h4>
+            <span>Inbox Aktiviti (<span id="sNotifCnt">0</span>)</span>
+            <span style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="sNotifReadBtn" class="btn btn-glass btn-sm">Tandakan Dibaca</button>
+              <button type="button" id="sNotifClrBtn" class="btn btn-danger btn-sm">Kosongkan Log</button>
+            </span>
+          </h4>
+          <div class="filter-pills" id="notifFilterPills">
+            <button type="button" class="fp-btn active" data-nf="all">Semua</button>
+            <button type="button" class="fp-btn" data-nf="visit">Masuk Web</button>
+            <button type="button" class="fp-btn" data-nf="download">Download</button>
+            <button type="button" class="fp-btn" data-nf="favorite">Favorite</button>
+            <button type="button" class="fp-btn" data-nf="feedback">Feedback</button>
+          </div>
+          <div id="sNotifList" class="list-scroll"></div>
+        </div>
+
+        <div class="card-box">
+          <h4>Sync Feedback Kongsi (Pilihan: Firebase <code>.json</code> atau GAS)</h4>
+          <div class="field"><label for="sSyncUrl">Endpoint URL</label><input id="sSyncUrl" class="inp" placeholder="https://projek-anda-default-rtdb.firebaseio.com/reviews.json"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+            <button type="button" id="sSyncNow" class="btn btn-lime btn-sm">Sync Feedback Sekarang</button>
+            <button type="button" id="sSyncClr" class="btn btn-danger btn-sm">Padam URL</button>
+          </div>
+          <div id="sSyncDiag" class="diag">Mod lokal / Google Drive aktif.</div>
+        </div>
+
+        <div class="card-box">
+          <h4>Urus Feedback (<span id="sFbCnt">0</span>)</h4>
+          <div id="sFbList" class="list-scroll"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: KESELAMATAN & DATA -->
+      <div id="ap-security" class="apane">
+        <div class="card-box grid-2">
+          <div>
+            <h4>Sesi Mod Admin</h4>
+            <p style="font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:10px">
+              Akses Admin disahkan menggunakan <strong>ADMIN_SECRET</strong> di dalam <code>Code.gs</code> dan disimpan sementara dalam <code>sessionStorage</code> tab ini sahaja. Apabila tab ditutup, mod Admin dikunci semula secara automatik.
+            </p>
+            <button type="button" id="sLockBtn2" class="btn btn-danger btn-sm">Kunci Admin Sekarang</button>
+          </div>
+          <div>
+            <h4>Backup &amp; Reset Tetapan</h4>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+              <button type="button" id="sExpBtn" class="btn btn-glass btn-sm">Export JSON</button>
+              <label class="btn btn-glass btn-sm" style="cursor:pointer">Import JSON<input id="sImpFile" type="file" accept=".json" class="hide"></label>
+              <button type="button" id="sResetBtn" class="btn btn-danger btn-sm">Reset Tetapan Asal</button>
+            </div>
+            <p class="hint" style="margin-top:8px">Export tidak akan menyertakan <code>ADMIN_SECRET</code> demi keselamatan.</p>
+            <p id="sDataMsg" class="msg ok"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: GOOGLE DRIVE -->
+      <div id="ap-drive" class="apane">
+        <div class="card-box">
+          <h4>Sambungan Google Drive &amp; Sheets</h4>
+          <div id="admDrvDiag" class="diag">Belum disambung. Tampal URL Web App (/exec) dari Apps Script di bawah.</div>
+          <div class="field">
+            <label for="admDrvUrl">URL Web App (<code>/exec</code> — 🔒 Dikunci Tetap)</label>
+            <input id="admDrvUrl" type="url" class="inp" readonly aria-readonly="true" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+            <span class="hint">URL ini dikunci secara kekal dalam <code>index.html</code> supaya sama pada semua telefon, laptop, dan pelayar.</span>
+          </div>
+          <div class="field">
+            <label for="sDrvSecret">Admin Secret (disimpan dalam tab ini sahaja)</label>
+            <div class="drv-inp-wrap">
+              <input id="sDrvSecret" type="password" class="inp" autocomplete="off" placeholder="Password ADMIN_SECRET dari Code.gs">
+              <button type="button" class="eye-btn js-eye" data-target="sDrvSecret" aria-label="Tunjuk secret" style="right:4px">👁</button>
+            </div>
+          </div>
+          <div class="sw-row">
+            <label for="admDrvResize">Kecilkan gambar besar sebelum upload (maks 2048px JPEG — lebih laju)</label>
+            <input id="admDrvResize" type="checkbox" checked>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button type="button" id="admSaveTestBtn" class="btn btn-cta btn-sm">Simpan &amp; Uji Sync</button>
+            <button type="button" id="sDrvGoUpload" class="btn btn-lime btn-sm">Upload Foto →</button>
+            <button type="button" id="sDrvCopyConst" class="btn btn-glass btn-sm btn-copy">Salin DEFAULT_DRIVE_URL</button>
+            <button type="button" id="sDrvClear" class="btn btn-danger btn-sm hide" disabled aria-hidden="true">Putuskan</button>
+          </div>
+          <p id="sDrvMsg" class="msg ok"></p>
+        </div>
+        <div class="card-box mini-steps">
+          <h4>Langkah Sebelum Naik GitHub Pages</h4>
+          <ol>
+            <li>Pastikan deployment Apps Script ditetapkan kepada <strong>Who has access: Anyone</strong>.</li>
+            <li>Klik <strong>Simpan &amp; Uji Sync</strong> sehingga keluar status hijau.</li>
+            <li>Jika mahu notifikasi automatik masuk ke Gmail / Telegram / Google Sheet tanpa mendedahkan token dalam HTML, pergi tab <strong>Notifikasi &amp; Feedback</strong> dan klik <strong>Salin Kod Tambahan Code.gs</strong>.</li>
+            <li><code>DEFAULT_DRIVE_URL</code> sudah dikunci terus dalam <code>index.html</code> untuk semua peranti. <strong>Jangan sesekali</strong> tulis <code>ADMIN_SECRET</code> atau <code>TELEGRAM_BOT_TOKEN</code> dalam fail <code>index.html</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback Modal -->
+<div id="feedbackModal" class="modal" role="dialog" aria-modal="true" aria-label="Hantar Feedback">
+  <div class="panel" style="max-width:440px">
+    <div class="m-head">
+      <span class="m-title">Hantar Feedback</span>
+      <button type="button" class="btn-icon" data-close="feedbackModal" aria-label="Tutup">✕</button>
+    </div>
+    <form id="fbForm" novalidate>
+      <div class="field">
+        <label class="lbl-row"><span>Rating</span><span id="fbRateLbl" style="color:#facc15;font-weight:800">5 / 5</span></label>
+        <div id="fbStars" role="group" aria-label="Pilih bintang">
+          <button type="button" class="star-btn active" data-s="1">★</button>
+          <button type="button" class="star-btn active" data-s="2">★</button>
+          <button type="button" class="star-btn active" data-s="3">★</button>
+          <button type="button" class="star-btn active" data-s="4">★</button>
+          <button type="button" class="star-btn active" data-s="5">★</button>
+        </div>
+      </div>
+      <div class="field"><label for="fbName">Nama Anda *</label><input id="fbName" maxlength="60" class="inp" placeholder="Contoh: Coach Faiz" required></div>
+      <div class="field"><label for="fbContact">No. Telefon / IG (pilihan)</label><input id="fbContact" maxlength="60" class="inp" placeholder="Untuk hubungi semula jika perlu"></div>
+      <div class="field"><label for="fbComment">Komen / Ulasan *</label><textarea id="fbComment" maxlength="500" class="ta" placeholder="Kongsikan pengalaman atau maklum balas anda..." required></textarea></div>
+      <p id="fbMsg" class="msg"></p>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button type="button" class="btn btn-glass" data-close="feedbackModal" style="flex:1">Batal</button>
+        <button type="submit" id="fbSubmitBtn" class="btn btn-cta" style="flex:2">Hantar Feedback</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Create / Edit Album Modal -->
+<div id="albumModal" class="modal" role="dialog" aria-modal="true" aria-label="Album">
+  <div class="panel">
+    <div class="m-head">
+      <span id="amModTitle" class="m-title">Cipta Album Baru</span>
+      <button type="button" class="btn-icon" data-close="albumModal" aria-label="Tutup">✕</button>
+    </div>
+    <form id="albumForm" novalidate>
+      <div class="field">
+        <label for="amTitle">Nama Album</label>
+        <input id="amTitle" type="text" class="inp" placeholder="Contoh: Liga Bertam U15" required>
+      </div>
+      <div class="field">
+        <label for="amSlug">Slug (ID folder &amp; link)</label>
+        <input id="amSlug" type="text" class="inp" placeholder="liga-bertam-u15">
+        <span id="amSlugHint" class="hint">Dijana automatik daripada nama album.</span>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="amDate">Tarikh</label>
+          <input id="amDate" type="date" class="inp">
+        </div>
+        <div class="field">
+          <label for="amStatus">Status</label>
+          <select id="amStatus" class="inp">
+            <option value="published">Live (Public)</option>
+            <option value="draft">Draft (Admin sahaja)</option>
+            <option value="hidden">Hidden (Disembunyikan)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="amLoc">Lokasi (pilihan)</label>
+        <input id="amLoc" type="text" class="inp" placeholder="Contoh: Padang Bertam">
+      </div>
+      <p id="amErr" class="msg err"></p>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button type="button" class="btn btn-glass" data-close="albumModal" style="flex:1">Batal</button>
+        <button type="submit" id="amSaveBtn" class="btn btn-cta" style="flex:2">Simpan Album</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Upload Photos Modal -->
+<div id="uploadModal" class="modal" role="dialog" aria-modal="true" aria-label="Upload Gambar">
+  <div class="panel">
+    <div class="m-head">
+      <span class="m-title">Upload Gambar ke Drive</span>
+      <button type="button" class="btn-icon" data-close="uploadModal" aria-label="Tutup">✕</button>
+    </div>
+    <div class="field">
+      <label for="upAlbumSelect">Pilih Album</label>
+      <select id="upAlbumSelect" class="inp"></select>
+      <span class="hint">Jika belum ada album, cipta album dulu melalui <strong>+ Cipta Album</strong>.</span>
+    </div>
+    <label class="chk-line">
+      <input id="upResizeChk" type="checkbox" checked>
+      Kecilkan gambar besar (maks 2048px JPEG, kualiti 86%)
+    </label>
+    <label id="upDropZone" class="drop-zone" style="margin-top:10px;margin-bottom:0">
+      <span><strong>Pilih fail gambar</strong> atau tarik masuk sini</span>
+      <span class="hint">JPG, PNG, WEBP — boleh pilih banyak sekaligus</span>
+      <input id="upFileInput" type="file" accept="image/*" multiple class="hide">
+    </label>
+    <div id="upProgWrap" class="prog-wrap hide">
+      <div id="upProgBar" class="prog-bar"></div>
+    </div>
+    <div id="upDiag" class="diag hide"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button type="button" id="upDoneBtn" class="btn btn-glass" data-close="uploadModal">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirmModal" class="modal" role="dialog" aria-modal="true">
+  <div class="panel" style="max-width:400px">
+    <div class="m-head">
+      <span id="cfTitle" class="m-title">Sahkan</span>
+      <button type="button" class="btn-icon" data-close="confirmModal" aria-label="Tutup">✕</button>
+    </div>
+    <p id="cfBody" style="font-size:13px;color:var(--muted);margin-bottom:16px"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-glass" data-close="confirmModal">Batal</button>
+      <button type="button" id="cfOkBtn" class="btn btn-danger">Padam</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* Sambungan Google Apps Script Web App (/exec) — JANGAN letak ADMIN_SECRET atau Bot Token di sini. */
+  const DEFAULT_DRIVE_URL = 'https://script.google.com/macros/s/AKfycbzKNW7ik-hr0QJlQUzXtTeOGweEF705d9efO_hh7Lce5kIM9MnLkMQOMJrUKQmSsFSP/exec';
+  /* Pilihan saluran notifikasi awam (untuk jalan di telefon semua pelawat): */
+  const DEFAULT_NTFY_TOPIC = '';
+  const DEFAULT_WEBHOOK_URL = '';
+  const DEFAULT_SYNC_URL = '';
+  const POLL_MS = 5000;
+  const SHARE_BATCH = 15;
+
+  const K_DRIVE_URL = 'fng_simple_drive_url';
+  const K_RESIZE = 'fng_simple_resize';
+  const K_COLS = 'fng_simple_cols';
+  const K_ALB_SORT = 'fng_simple_alb_sort';
+  const K_PHO_SORT = 'fng_simple_pho_sort';
+  const K_FAVS = 'fng_simple_favs';
+  const K_ADM_SEC = 'fng_simple_adm_secret';
+  const K_SET = 'fng_set_v5';
+  const K_FB = 'fng_fb_v5';
+  const K_NOTIF = 'fng_notif_v5';
+  const K_NOTIF_SEEN = 'fng_notif_seen_v5';
+  const K_DEV = 'fng_dev_v5';
+  const K_VISITED = 'fng_visited_routes_v5';
+
+  const DEF_SET = {
+    brand: 'Fazz Nak Gambar',
+    name: 'MUHAMMAD FAZARI BIN SAPARIDIN',
+    wa: '01154310610',
+    logoShape: 'rounded',
+    hasLogo: false,
+    accent: '#ff5a3c',
+    bgPath: '',
+    hasBg: false,
+    bgX: 56,
+    bgY: 16,
+    bgDim: 46,
+    bgBlur: 0,
+    allowShare: true,
+    allowWa: true,
+    allowDl: true,
+    allowFav: true,
+    showFb: true,
+    showNotice: false,
+    noticeTxt: '',
+    syncUrl: '',
+    notifyVisit: true,
+    notifyDownload: true,
+    notifyFavorite: true,
+    notifyFeedback: true,
+    ignoreAdminEvents: true,
+    notifyGas: true,
+    ntfyTopic: '',
+    webhookUrl: ''
+  };
+
+  const BG_PATHS = ['./DSC_6988_Original (1).jpg', 'DSC_6988_Original (1).jpg', 'DSC_6988_Original%20(1).jpg', 'DSC_6988_Original.jpg'];
+  const BG_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="a" cx="62%" cy="22%" r="58%"><stop offset="0%" stop-color="#1f4025"/><stop offset="55%" stop-color="#0b150e"/><stop offset="100%" stop-color="#050806"/></radialGradient></defs><rect width="1200" height="800" fill="url(#a)"/><circle cx="880" cy="180" r="150" fill="rgba(180,241,58,.08)"/><circle cx="690" cy="310" r="95" fill="rgba(255,90,60,.07)"/></svg>');
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iP(ad|hone|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+
+  /* Safe storage helpers */
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return ''; } };
+  const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+  const ssDel = k => { try { sessionStorage.removeItem(k); } catch (e) {} };
+
+  /* IndexedDB untuk simpan Background & Logo HD secara lokal */
+  const memIDB = {};
+  const idb = {
+    p: null,
+    open() {
+      if (this.p) return this.p;
+      this.p = new Promise(res => {
+        try {
+          if (!window.indexedDB) return res(null);
+          const r = indexedDB.open('fng_db_v5', 1);
+          r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('kv')) r.result.createObjectStore('kv'); };
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => res(null);
+        } catch (e) { res(null); }
+      });
+      return this.p;
+    },
+    async set(k, v) {
+      memIDB[k] = v;
+      try {
+        const db = await this.open(); if (!db) return;
+        const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k);
+      } catch (e) {}
+    },
+    async get(k) {
+      if (k in memIDB) return memIDB[k];
+      try {
+        const db = await this.open(); if (!db) return null;
+        return await new Promise(res => {
+          const tx = db.transaction('kv', 'readonly');
+          const q = tx.objectStore('kv').get(k);
+          q.onsuccess = () => res(q.result ?? null);
+          q.onerror = () => res(null);
+        });
+      } catch (e) { return null; }
+    },
+    async del(k) {
+      delete memIDB[k];
+      try {
+        const db = await this.open(); if (!db) return;
+        const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k);
+      } catch (e) {}
+    }
+  };
+  const loadJSON = (k, def) => { try { const r = lsGet(k); return r ? JSON.parse(r) : def; } catch (e) { return def; } };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const toSlug = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'general';
+  const safeUrl = u => {
+    const s = String(u || '').trim();
+    return /^(https?:\/\/|data:image\/)/i.test(s) ? s : '';
+  };
+
+  const todayIso = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  const fmtSheetDate = v => {
+    if (!v) return '';
+    const s = String(v).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const d = new Date(s);
+    if (!Number.isNaN(d.getTime())) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    return s;
+  };
+
+  const parseTs = (createdAt, dateLabel) => {
+    if (createdAt) {
+      const t = Date.parse(String(createdAt));
+      if (!Number.isNaN(t)) return t;
+    }
+    if (dateLabel) {
+      const t = Date.parse(String(dateLabel));
+      if (!Number.isNaN(t)) return t;
+    }
+    return 0;
+  };
+
+  const fmtDate = ms => {
+    if (!ms) return '—';
+    const d = new Date(ms);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  const fmtDateTime = ms => {
+    if (!ms) return '—';
+    const d = new Date(ms);
+    if (Number.isNaN(d.getTime())) return '—';
+    const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    return `${fmtDate(ms)} • ${t}`;
+  };
+
+  const fmtBytes = b => {
+    const n = Number(b || 0);
+    if (!n) return '';
+    return n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+  };
+
+  const driveThumb = (fid, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(fid)}&sz=w${w}`;
+  const driveLh3 = (fid, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(fid)}=w${w}`;
+  const driveFullUrl = fid => `https://lh3.googleusercontent.com/d/${encodeURIComponent(fid)}=s0`;
+
+  /* Favorites store */
+  const loadFavs = () => {
+    try {
+      const arr = JSON.parse(lsGet(K_FAVS) || '[]');
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (e) { return new Set(); }
+  };
+  const favKey = p => String(p.fileId || p.id);
+  const favs = loadFavs();
+  const saveFavs = () => lsSet(K_FAVS, JSON.stringify([...favs]));
+
+  /* State */
+  /* URL Apps Script dikunci tetap untuk semua peranti (buang cache lama jika ada) */
+  lsDel(K_DRIVE_URL);
+  const driveUrl = DEFAULT_DRIVE_URL.trim();
+  let driveResize = lsGet(K_RESIZE) !== '0';
+  let albums = [];
+  let photos = [];
+  let loaded = false;
+  let lastError = '';
+  let curSlug = null;
+  let editAlbSlug = null;
+  let albSort = lsGet(K_ALB_SORT) === 'oldest' ? 'oldest' : 'newest';
+  let phoSort = lsGet(K_PHO_SORT) === 'oldest' ? 'oldest' : 'newest';
+  let favOnly = false;
+  let selectMode = false;
+  let cols = (() => {
+    const saved = Number(lsGet(K_COLS));
+    if (saved >= 1 && saved <= 20) return Math.round(saved);
+    return window.innerWidth < 640 ? 3 : 4;
+  })();
+  let adminSecret = ssGet(K_ADM_SEC) || '';
+  const selectedIds = new Set();
+  const blobCache = new Map();
+  let lbList = [];
+  let lbIdx = 0;
+  let syncBusy = false;
+  let uploadBusy = false;
+  let dlAbort = null;
+  let syncGen = 0;
+  let lastSig = '';
+  let cfFn = null;
+  let toastTimer = null;
+  let uiTapTimer = null;
+  let settings = Object.assign({}, DEF_SET, loadJSON(K_SET, {}));
+  if (/^(?:60|0)115410610$/.test(String(settings.wa || '').replace(/\D+/g, ''))) {
+    settings.wa = '01154310610';
+    lsSet(K_SET, JSON.stringify(settings));
+  }
+  let feedbackList = loadJSON(K_FB, []);
+  if (!Array.isArray(feedbackList)) feedbackList = [];
+  let notifList = loadJSON(K_NOTIF, []);
+  if (!Array.isArray(notifList)) notifList = [];
+  let notifSeenTs = Number(lsGet(K_NOTIF_SEEN) || 0) || 0;
+  let devId = lsGet(K_DEV);
+  if (!devId) { devId = '#FG-' + Math.floor(1000 + Math.random() * 9000); lsSet(K_DEV, devId); }
+  let bgDiag = { ok: false, src: 'Fallback SVG', dims: '1200×800' };
+  let fbSort = 'newest';
+  let fbLim = 6;
+  let fbRate = 5;
+  let notifFilter = 'all';
+  let admPhotoFilter = '__all__';
+  const favNotifyCooldown = new Map();
+  const saveSet = () => lsSet(K_SET, JSON.stringify(settings));
+  const saveFb = () => lsSet(K_FB, JSON.stringify(feedbackList));
+  const saveNotif = () => {
+    if (notifList.length > 250) notifList = notifList.slice(0, 250);
+    lsSet(K_NOTIF, JSON.stringify(notifList));
+  };
+
+  /* Background & Logo loader (IndexedDB + fallback path) */
+  function updBgDiag() {
+    const d = $('bgDiag'); if (!d) return;
+    d.className = 'diag ' + (bgDiag.ok ? 'ok' : 'err');
+    d.textContent = bgDiag.ok
+      ? `Berjaya dimuat • ${bgDiag.src} (${bgDiag.dims})`
+      : 'Fallback SVG aktif — upload gambar latar di atas atau letakkan DSC_6988_Original (1).jpg sebelah index.html.';
+  }
+  async function initBg() {
+    const el = $('bgLayer');
+    if (settings.hasBg) {
+      const b = await idb.get('bg_blob');
+      if (b instanceof Blob) {
+        el.onload = () => { bgDiag = { ok: true, src: 'Upload (IndexedDB)', dims: `${el.naturalWidth}×${el.naturalHeight}` }; updBgDiag(); };
+        el.onerror = () => { bgDiag = { ok: false, src: 'Fallback SVG', dims: '1200×800' }; el.src = BG_SVG; updBgDiag(); };
+        el.src = URL.createObjectURL(b);
+        return;
+      }
+    }
+    const list = settings.bgPath ? [settings.bgPath, ...BG_PATHS] : BG_PATHS;
+    let i = 0;
+    const next = () => {
+      if (i >= list.length) {
+        el.onerror = null;
+        el.src = BG_SVG;
+        bgDiag = { ok: false, src: 'Fallback SVG', dims: '1200×800' };
+        updBgDiag();
+        return;
+      }
+      const p = list[i++];
+      el.onload = () => { bgDiag = { ok: true, src: p, dims: `${el.naturalWidth}×${el.naturalHeight}` }; updBgDiag(); };
+      el.onerror = next;
+      el.src = p;
+    };
+    next();
+  }
+  async function initLogo() {
+    const box = $('hdrLogo');
+    if (!box) return;
+    if (settings.hasLogo) {
+      const b = await idb.get('logo_blob');
+      if (b instanceof Blob) {
+        box.innerHTML = `<img src="${URL.createObjectURL(b)}" alt="logo">`;
+        return;
+      }
+    }
+    const initials = (settings.brand || 'FNG').trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 3).toUpperCase() || 'FNG';
+    box.textContent = initials;
+  }
+  const waHref = () => {
+    const digits = String(settings.wa || '01154310610').replace(/\D+/g, '') || '01154310610';
+    const intl = digits.startsWith('0') ? '60' + digits.slice(1) : digits;
+    return `https://wa.me/${intl}?text=${encodeURIComponent(`Hi ${settings.brand || 'Fazz Nak Gambar'}, saya nak tanya pasal servis fotografi.`)}`;
+  };
+  function applyChrome() {
+    const r = document.documentElement.style;
+    r.setProperty('--cta', settings.accent || '#ff5a3c');
+    r.setProperty('--bg-x', (settings.bgX ?? 56) + '%');
+    r.setProperty('--bg-y', (settings.bgY ?? 16) + '%');
+    r.setProperty('--bg-dim', String((settings.bgDim ?? 46) / 100));
+    r.setProperty('--bg-blur', (settings.bgBlur ?? 0) + 'px');
+    $('hdrBrand').textContent = settings.brand || 'Fazz Nak Gambar';
+    $('hdrSub').textContent = settings.name || 'MUHAMMAD FAZARI BIN SAPARIDIN';
+    $('ftrBrand').textContent = `© 2026 ${settings.brand || 'Fazz Nak Gambar'}`;
+    $('ftrName').textContent = settings.name || 'MUHAMMAD FAZARI BIN SAPARIDIN';
+    document.title = `${settings.brand || 'Fazz Nak Gambar'} — Galeri Album`;
+    const waEl = $('ftrWaBtn');
+    waEl.href = waHref();
+    waEl.textContent = `WhatsApp • ${settings.wa || '01154310610'}`;
+    waEl.classList.toggle('hide', settings.allowWa === false);
+    const sh = settings.logoShape === 'circle' ? 'shape-circle' : (settings.logoShape === 'square' ? 'shape-square' : '');
+    $('hdrLogo').className = 'logo' + (sh ? ' ' + sh : '');
+    const nb = $('noticeBar');
+    nb.textContent = settings.noticeTxt || '';
+    nb.classList.toggle('hide', !(settings.showNotice && settings.noticeTxt));
+    $('admDevId').textContent = `ID Peranti: ${devId}`;
+  }
+  const getDeviceLabel = () => {
+    if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
+    if (/iPhone|iPod/i.test(ua)) return 'iPhone';
+    if (/Android/i.test(ua)) return 'Android';
+    if (/Windows/i.test(ua)) return 'Windows PC';
+    if (/Mac/i.test(ua)) return 'Mac';
+    return 'Browser';
+  };
+
+  /* Image fallback handler for Drive thumbnails */
+  document.addEventListener('error', e => {
+    const im = e.target;
+    if (!im || im.tagName !== 'IMG') return;
+    const fid = im.dataset && im.dataset.fid;
+    const w = Number(im.dataset && im.dataset.w) || 800;
+    if (fid && !im.dataset.fb1) {
+      im.dataset.fb1 = '1';
+      im.src = driveLh3(fid, w);
+    } else if (im.dataset && im.dataset.fb2 && !im.dataset.fb2Done) {
+      im.dataset.fb2Done = '1';
+      im.src = im.dataset.fb2;
+    }
+  }, true);
+
+  function toast(msg, kind = 'ok', ms = 3000) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast' + (kind === 'err' ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hide'), ms);
+  }
+
+  function setSyncPill(state, text) {
+    const p = $('syncPill');
+    p.className = 'sync-pill' + (state === 'err' ? ' err' : state === 'busy' ? ' busy' : '');
+    $('syncTxt').textContent = text;
+  }
+
+  function copyText(txt, btn, quietToast) {
+    const done = () => {
+      if (btn) {
+        if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+        btn.classList.add('copied');
+        btn.textContent = 'Disalin ✓';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.classList.remove('copied'); btn.textContent = btn.dataset.orig; }, 1800);
+      }
+      toast(quietToast || 'Link disalin ✓');
+    };
+    const fallback = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.cssText = 'position:fixed;left:-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        done();
+      } catch (e) {
+        toast('Gagal salin link.', 'err');
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function shareUrl(slug) {
+    if (location.protocol === 'file:') {
+      return `${location.href.split('#')[0]}#album=${encodeURIComponent(slug)}`;
+    }
+    return `${location.origin}${location.pathname}?album=${encodeURIComponent(slug)}`;
+  }
+
+  function readSlug() {
+    try {
+      const q = new URLSearchParams(location.search).get('album');
+      if (q) return toSlug(q);
+    } catch (e) {}
+    const m = (location.hash || '').match(/album=([^&]+)/i);
+    return m ? toSlug(decodeURIComponent(m[1])) : null;
+  }
+
+  function goAlbum(slug) {
+    curSlug = slug ? toSlug(slug) : null;
+    selectedIds.clear();
+    selectMode = false;
+    favOnly = false;
+    try {
+      if (location.protocol !== 'file:') {
+        history.pushState({}, '', curSlug ? `?album=${encodeURIComponent(curSlug)}` : location.pathname);
+      } else {
+        location.hash = curSlug ? `album=${encodeURIComponent(curSlug)}` : '';
+      }
+    } catch (e) {}
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render();
+    trackVisit(curSlug);
+  }
+  window.addEventListener('popstate', () => {
+    curSlug = readSlug();
+    selectedIds.clear();
+    selectMode = false;
+    favOnly = false;
+    render();
+  });
+
+  /* Google Apps Script API */
+  function checkDriveUrlError(url) {
+    if (!url) return 'Sila masukkan Web App URL (/exec).';
+    if (url.includes('script.googleusercontent.com') && url.includes('/echo')) {
+      return 'Ini URL redirect (echo), bukan URL /exec. Salin URL asal dari Deploy → Manage deployments (hujung /exec).';
+    }
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(url)) {
+      return 'Format URL tidak sah. Pastikan bermula dengan https://script.google.com/macros/s/... dan berakhir dengan /exec';
+    }
+    return '';
+  }
+
+  function humanFetchError(err) {
+    const msg = String((err && err.message) || err || 'Ralat tidak diketahui.');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+      if (location.protocol === 'file:') {
+        return 'Failed to fetch — Chrome sering sekat sambungan ke Google Apps Script bila fail dibuka terus melalui file://.';
+      }
+      return 'Failed to fetch — semak URL /exec, tetapan "Who has access: Anyone", atau ad-blocker/extension Chrome.';
+    }
+    return msg;
+  }
+
+  async function parseGas(res) {
+    const txt = await res.text();
+    try {
+      return JSON.parse(txt);
+    } catch (e) {
+      if (/accounts\.google\.com|ServiceLogin|Sign in/i.test(txt)) {
+        throw new Error('Google minta login — tukar "Who has access" kepada "Anyone" dalam Deploy → Manage deployments.');
+      }
+      if (/Script function not found/i.test(txt)) {
+        throw new Error('Apps Script belum betul — semak Code.gs pastikan doGet & doPost berada di luar myFunction().');
+      }
+      throw new Error('Respon Apps Script tidak sah. Semak URL /exec.');
+    }
+  }
+
+  async function drivePost(payload) {
+    const url = DEFAULT_DRIVE_URL.trim();
+    const uErr = checkDriveUrlError(url);
+    if (uErr) throw new Error(uErr);
+    if (!adminSecret) throw new Error('Sila buka Mod Admin dulu.');
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({}, payload, { secret: adminSecret }))
+      });
+      const data = await parseGas(res);
+      if (!data.ok) throw new Error(data.error || 'Ralat Apps Script.');
+      return data;
+    } catch (err) {
+      throw new Error(humanFetchError(err));
+    }
+  }
+
+  function mapAlbum(a) {
+    const rawSlug = String(a.slug || a.title || '').trim();
+    const slug = toSlug(rawSlug);
+    const rawSt = String(a.status || 'published').toLowerCase().trim();
+    const status = rawSt === 'live' ? 'published' : (rawSt === 'draft' || rawSt === 'hidden' ? rawSt : 'published');
+    const dateLabel = fmtSheetDate(a.dateLabel || '');
+    return {
+      slug,
+      title: String(a.title || rawSlug || slug),
+      status,
+      dateLabel,
+      loc: String(a.location || '').trim(),
+      ts: parseTs(a.createdAt, dateLabel),
+      fromDrive: true
+    };
+  }
+
+  function mapPhoto(p) {
+    const fid = String(p.fileId || '').trim();
+    const fallbackView = safeUrl(p.viewUrl);
+    return {
+      id: String(p.id || ('p_' + fid)),
+      slug: toSlug(p.albumSlug || 'general'),
+      file: String(p.filename || 'photo.jpg'),
+      fileId: fid,
+      viewUrl: fallbackView,
+      downloadUrl: safeUrl(p.downloadUrl) || (fid ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}` : ''),
+      sizeBytes: Number(p.sizeBytes || 0),
+      ts: parseTs(p.createdAt, '')
+    };
+  }
+
+  async function syncData(opts = {}) {
+    if (syncBusy && opts.silent) return false;
+    const url = DEFAULT_DRIVE_URL.trim();
+    const uErr = checkDriveUrlError(url);
+    if (uErr) {
+      lastError = uErr;
+      setSyncPill('err', 'URL tak sah');
+      if (!loaded) render();
+      return false;
+    }
+    syncBusy = true;
+    const myGen = syncGen;
+    if (!opts.silent) {
+      setSyncPill('busy', 'Menyegarkan...');
+      $('refreshBtn').classList.add('spinning');
+    }
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(url + sep + '_t=' + Date.now(), { cache: 'no-store' });
+      const data = await parseGas(res);
+      if (!data.ok) throw new Error(data.error || 'Gagal tarik data Drive.');
+      if (opts.silent && myGen !== syncGen) return false;
+
+      const dAlbs = (data.albums || []).map(mapAlbum);
+      const dPhotos = (data.photos || []).map(mapPhoto);
+
+      const slugSet = new Set(dAlbs.map(a => a.slug));
+      dPhotos.forEach(p => {
+        if (!slugSet.has(p.slug)) {
+          slugSet.add(p.slug);
+          dAlbs.push({ slug: p.slug, title: p.slug, status: 'published', dateLabel: '', loc: '', ts: p.ts, fromDrive: true });
+        }
+      });
+
+      const sig = JSON.stringify([
+        dAlbs.map(a => [a.slug, a.title, a.status, a.dateLabel, a.loc, a.ts]),
+        dPhotos.map(p => [p.id, p.slug, p.file, p.fileId, p.sizeBytes, p.ts])
+      ]);
+      const changed = !loaded || sig !== lastSig;
+
+      loaded = true;
+      lastError = '';
+      albums = dAlbs;
+      photos = dPhotos;
+      lastSig = sig;
+
+      if (Array.isArray(data.notifications) && data.notifications.length) {
+        notifList = mergeRemoteItems(notifList, data.notifications);
+        saveNotif();
+        updNotifBadges();
+        if ($('adminModal').classList.contains('open')) renderNotifInbox();
+      }
+      if (Array.isArray(data.feedback) && data.feedback.length) {
+        feedbackList = mergeRemoteItems(feedbackList, data.feedback);
+        saveFb();
+        if ($('adminModal').classList.contains('open')) renderAdmFb();
+      }
+
+      const validIds = new Set(photos.map(p => p.id));
+      [...selectedIds].forEach(id => { if (!validIds.has(id)) selectedIds.delete(id); });
+
+      if (curSlug && !albums.some(a => a.slug === curSlug)) {
+        toast('Album ini telah dipadam daripada Drive.', 'err');
+        goAlbum(null);
+        return true;
+      }
+
+      setSyncPill('ok', `Live • ${albums.length} album`);
+      if (changed) render();
+      return true;
+    } catch (err) {
+      lastError = humanFetchError(err);
+      setSyncPill('err', 'Ralat sync');
+      if (!opts.silent) toast('Ralat: ' + lastError, 'err', 5500);
+      if (!loaded) render();
+      return false;
+    } finally {
+      syncBusy = false;
+      $('refreshBtn').classList.remove('spinning');
+    }
+  }
+
+  /* Sort by date created */
+  const sortByCreated = (arr, mode) => arr.slice().sort((a, b) => {
+    if (a.ts !== b.ts) return mode === 'newest' ? b.ts - a.ts : a.ts - b.ts;
+    return String(a.title || a.file || '').localeCompare(String(b.title || b.file || ''));
+  });
+
+  function getAlbumPhotoList(alb) {
+    let list = sortByCreated(photos.filter(p => p.slug === alb.slug), phoSort);
+    if (favOnly) list = list.filter(p => favs.has(favKey(p)));
+    return list;
+  }
+
+  /* Grid size controls */
+  function setCols(n, shouldRender = true) {
+    cols = Math.max(1, Math.min(20, Math.round(Number(n) || 4)));
+    lsSet(K_COLS, String(cols));
+    document.documentElement.style.setProperty('--cols', String(cols));
+    $('gridSlider').value = cols;
+    $('gridCustom').value = cols;
+    $('gridReadout').textContent = `${cols}×${cols}`;
+    document.querySelectorAll('#gridPresets .preset-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.c) === cols);
+    });
+    if (shouldRender) render();
+  }
+
+  /* Bulk bar & Select mode */
+  function updBulkBar() {
+    const bar = $('bulkBar');
+    const n = selectedIds.size;
+    const active = (selectMode || n > 0) && Boolean(curSlug) && !document.querySelector('.modal.open');
+    bar.classList.toggle('hide', !active);
+    document.body.classList.toggle('has-bulk', active);
+    $('bulkCnt').textContent = `${n} dipilih`;
+    $('bulkDlBtn').disabled = n === 0;
+    $('bulkDlBtn').classList.toggle('hide', settings.allowDl === false);
+    $('bulkDelBtn').classList.toggle('hide', !adminSecret || n === 0);
+    const selBtn = $('selectModeBtn');
+    const selOn = selectMode || n > 0;
+    selBtn.classList.toggle('btn-lime', selOn);
+    selBtn.classList.toggle('btn-glass', !selOn);
+    selBtn.textContent = selOn ? 'Selesai' : 'Select';
+    $('photosGrid').classList.toggle('select-mode', selOn);
+  }
+
+  function toggleSel(id, card) {
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    if (card) card.classList.toggle('is-sel', selectedIds.has(id));
+    updBulkBar();
+  }
+
+  /* Modals */
+  const openM = id => {
+    $(id).classList.add('open');
+    if (id === 'lightboxModal') document.body.classList.add('lb-open');
+    updBulkBar();
+  };
+  const closeM = id => {
+    if (id === 'uploadModal' && uploadBusy) return;
+    if (id === 'dlModal' && dlAbort) { dlAbort.abort(); dlAbort = null; }
+    $(id).classList.remove('open');
+    if (id === 'lightboxModal') {
+      document.body.classList.remove('lb-open');
+      resetLbVisualState();
+      $('lbShell').classList.remove('ui-hidden');
+      render();
+    }
+    updBulkBar();
+  };
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeM(b.dataset.close));
+  document.querySelectorAll('.modal').forEach(m => m.onclick = e => {
+    if (e.target === m && m.id !== 'dlModal') closeM(m.id);
+  });
+
+  function confirmAction(title, body, fn) {
+    $('cfTitle').textContent = title;
+    $('cfBody').textContent = body;
+    cfFn = fn;
+    openM('confirmModal');
+  }
+  $('cfOkBtn').onclick = () => {
+    closeM('confirmModal');
+    if (cfFn) { const fn = cfFn; cfFn = null; fn(); }
+  };
+
+  /* ===================================================
+     ENJIN NOTIFIKASI (Masuk Web, Download, Favorite, Feedback)
+     =================================================== */
+  const getNtfyTopic = () => (settings.ntfyTopic || DEFAULT_NTFY_TOPIC || '').trim();
+  const getWebhookUrl = () => (settings.webhookUrl || DEFAULT_WEBHOOK_URL || '').trim();
+  const getSyncUrl = () => (settings.syncUrl || DEFAULT_SYNC_URL || '').trim();
+
+  const EV_META = {
+    visit: { icon: '👀', label: 'Masuk Web', cls: 'ev-visit', tag: 'eyes' },
+    download: { icon: '⬇️', label: 'Download', cls: 'ev-download', tag: 'inbox_tray' },
+    favorite: { icon: '❤️', label: 'Favorite', cls: 'ev-favorite', tag: 'heart' },
+    feedback: { icon: '⭐', label: 'Feedback', cls: 'ev-feedback', tag: 'star' },
+    test: { icon: '🔔', label: 'Ujian', cls: 'ev-test', tag: 'bell' }
+  };
+
+  function getUnreadCount() {
+    return notifList.filter(e => Number(e.ts || 0) > notifSeenTs).length;
+  }
+
+  function updNotifBadges() {
+    const cnt = adminSecret ? getUnreadCount() : 0;
+    const hb = $('admHdrBadge'), tb = $('admTabBadge');
+    if (hb) { hb.textContent = cnt > 99 ? '99+' : String(cnt); hb.classList.toggle('hide', cnt <= 0); }
+    if (tb) { tb.textContent = cnt > 99 ? '99+' : String(cnt); tb.classList.toggle('hide', cnt <= 0); }
+  }
+
+  function buildEventText(ev) {
+    const m = EV_META[ev.type] || EV_META.test;
+    const albPart = ev.albumTitle ? ` | Album: ${ev.albumTitle}` : (ev.albumSlug ? ` | Album: ${ev.albumSlug}` : '');
+    return {
+      title: `${m.icon} ${m.label} — ${settings.brand || 'Fazz Nak Gambar'}`,
+      body: `${ev.details || '-'}${albPart}\nPeranti: ${ev.device || '-'} (${ev.visitorId || '-'})`
+    };
+  }
+
+  function addLocalNotif(ev) {
+    const dup = notifList.some(x => x.id === ev.id);
+    if (!dup) {
+      notifList.unshift(ev);
+      notifList.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      saveNotif();
+    }
+    updNotifBadges();
+    if ($('adminModal').classList.contains('open')) renderNotifInbox();
+  }
+
+  function shouldSendEventType(type) {
+    if (type === 'test') return true;
+    if (type === 'visit') return settings.notifyVisit !== false;
+    if (type === 'download') return settings.notifyDownload !== false;
+    if (type === 'favorite') return settings.notifyFavorite !== false;
+    if (type === 'feedback') return settings.notifyFeedback !== false;
+    return false;
+  }
+
+  async function notifyEvent(type, info = {}, opts = {}) {
+    if (!opts.force) {
+      if (!shouldSendEventType(type)) return;
+      if (settings.ignoreAdminEvents !== false && adminSecret && type !== 'feedback') return;
+    }
+    const ev = {
+      id: `${type}-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      type,
+      albumSlug: info.albumSlug || curSlug || '',
+      albumTitle: info.albumTitle || (curSlug ? (albums.find(a => a.slug === curSlug)?.title || curSlug) : 'Halaman Utama'),
+      details: String(info.details || '').slice(0, 600),
+      visitorId: devId,
+      device: getDeviceLabel(),
+      ts: Date.now(),
+      meta: info.meta || {}
+    };
+    addLocalNotif(ev);
+
+    const { title, body } = buildEventText(ev);
+    const results = [];
+
+    /* 1. Browser Notification (untuk tab admin yang terbuka) */
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && (adminSecret || opts.force)) {
+      try { new Notification(title, { body }); results.push('Browser: ✓'); } catch (e) {}
+    }
+
+    /* 2. Google Apps Script (logEvent — tak perlu ADMIN_SECRET, selamat untuk Gmail / Telegram server) */
+    const gasUrl = DEFAULT_DRIVE_URL.trim();
+    if (settings.notifyGas !== false && gasUrl && !checkDriveUrlError(gasUrl)) {
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: type === 'feedback' && info.fbRecord ? 'submitFeedback' : 'logEvent',
+            eventId: ev.id,
+            eventType: ev.type,
+            albumSlug: ev.albumSlug,
+            albumTitle: ev.albumTitle,
+            details: ev.details,
+            visitorId: ev.visitorId,
+            device: ev.device,
+            ts: ev.ts,
+            feedback: info.fbRecord || null
+          })
+        });
+        const txt = await res.text();
+        let data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (data && data.ok) results.push('Apps Script: ✓');
+        else if (opts.report) results.push(`Apps Script: ${data?.error || 'Sila tambah kod logEvent dalam Code.gs'}`);
+      } catch (e) {
+        if (opts.report) results.push(`Apps Script: Ralat (${e.message})`);
+      }
+    }
+
+    /* 3. ntfy.sh instant push (tanpa custom header supaya tiada isu CORS preflight) */
+    const rawTopic = getNtfyTopic();
+    if (rawTopic) {
+      const m = EV_META[ev.type] || EV_META.test;
+      const endpoint = /^https?:\/\//i.test(rawTopic)
+        ? rawTopic
+        : `https://ntfy.sh/${encodeURIComponent(rawTopic.replace(/^\/+/, ''))}`;
+      const sep = endpoint.includes('?') ? '&' : '?';
+      const urlWithParams = `${endpoint}${sep}title=${encodeURIComponent(title)}&tags=${encodeURIComponent(m.tag)}`;
+      try {
+        const res = await fetch(urlWithParams, {
+          method: 'POST',
+          body: body
+        });
+        if (res.ok) results.push('ntfy.sh: ✓');
+        else if (opts.report) results.push(`ntfy.sh: HTTP ${res.status}`);
+      } catch (e) {
+        if (opts.report) results.push(`ntfy.sh: Gagal (${e.message})`);
+      }
+    }
+
+    /* 4. Discord / Custom Webhook */
+    const wh = getWebhookUrl();
+    if (wh && /^https?:\/\//i.test(wh)) {
+      const isDiscord = /discord(app)?\.com\/api\/webhooks/i.test(wh);
+      const payload = isDiscord
+        ? { content: `**${title}**\n${body}` }
+        : { title, body, text: `${title}\n${body}`, event: ev };
+      try {
+        const res = await fetch(wh, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) results.push('Webhook: ✓');
+        else if (opts.report) results.push(`Webhook: HTTP ${res.status}`);
+      } catch (e) {
+        if (opts.report) results.push(`Webhook: Gagal (${e.message})`);
+      }
+    }
+
+    return results;
+  }
+
+  function trackVisit(slug) {
+    const key = slug || '__home__';
+    let visited = {};
+    try { visited = JSON.parse(ssGet(K_VISITED) || '{}') || {}; } catch (e) {}
+    if (visited[key]) return;
+    visited[key] = 1;
+    ssSet(K_VISITED, JSON.stringify(visited));
+    const alb = slug ? albums.find(a => a.slug === slug) : null;
+    notifyEvent('visit', {
+      albumSlug: slug || '',
+      albumTitle: alb ? alb.title : (slug ? slug : 'Senarai Album'),
+      details: slug
+        ? `Pelawat membuka album "${alb ? alb.title : slug}".`
+        : 'Pelawat masuk ke halaman utama galeri.'
+    });
+  }
+
+  function renderNotifInbox() {
+    const g = $('sNotifList'); if (!g) return;
+    const filtered = notifFilter === 'all' ? notifList : notifList.filter(e => e.type === notifFilter);
+    $('sNotifCnt').textContent = String(notifList.length);
+    g.innerHTML = '';
+    if (!filtered.length) {
+      g.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;text-align:center">Tiada rekod aktiviti lagi.</div>';
+      return;
+    }
+    filtered.slice(0, 120).forEach(ev => {
+      const m = EV_META[ev.type] || EV_META.test;
+      const unread = Number(ev.ts || 0) > notifSeenTs;
+      const row = document.createElement('div');
+      row.className = 'm-row' + (unread ? ' is-unread' : '');
+      row.style.flexWrap = 'wrap';
+      row.innerHTML = `
+        <span class="ev-pill ${m.cls}">${m.icon} ${esc(m.label)}</span>
+        <div style="flex:1;min-width:170px;font-size:12px;line-height:1.45">
+          <div>${esc(ev.details || '—')}</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:2px">
+            ${esc(ev.albumTitle || ev.albumSlug || 'Utama')} • ${esc(ev.device || '—')} (${esc(ev.visitorId || '—')}) • ${esc(fmtDateTime(ev.ts))}
+          </div>
+        </div>`;
+      g.appendChild(row);
+    });
+  }
+
+  /* Feedback Wall & Shared Sync */
+  function mergeRemoteItems(localArr, remoteArr) {
+    const byId = new Map();
+    (Array.isArray(localArr) ? localArr : []).forEach(x => { if (x && x.id) byId.set(String(x.id), x); });
+    (Array.isArray(remoteArr) ? remoteArr : []).forEach(x => {
+      if (!x) return;
+      const id = String(x.id || `${x.ts || Date.now()}-${Math.random()}`);
+      if (!byId.has(id)) byId.set(id, Object.assign({ id }, x));
+      else byId.set(id, Object.assign({}, byId.get(id), x));
+    });
+    return [...byId.values()].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+  }
+
+  function renderFeedbackWall(alb) {
+    const sec = $('fbSection'); if (!sec) return;
+    const show = settings.showFb !== false;
+    sec.classList.toggle('hide', !show);
+    if (!show) return;
+
+    const all = feedbackList.filter(f => !f.slug || f.slug === alb.slug);
+    const avg = all.length ? (all.reduce((s, x) => s + (Number(x.rating) || 5), 0) / all.length).toFixed(1) : '';
+    $('fbAvgTxt').textContent = all.length ? `(${avg}★ daripada ${all.length} ulasan)` : '(Belum ada ulasan lagi)';
+
+    const sorted = all.slice().sort((a, b) => {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      if (fbSort === 'top' && Number(b.rating) !== Number(a.rating)) return Number(b.rating) - Number(a.rating);
+      return (Number(b.ts) || 0) - (Number(a.ts) || 0);
+    });
+
+    document.querySelectorAll('#fbSortPills .fp-btn').forEach(b => b.classList.toggle('active', b.dataset.fbs === fbSort));
+    const g = $('fbGrid'); g.innerHTML = '';
+    if (!sorted.length) {
+      g.innerHTML = '<div class="fb-empty">Jadilah orang pertama beri ulasan untuk album ini!</div>';
+      $('fbMoreWrap').classList.add('hide');
+      return;
+    }
+    sorted.slice(0, fbLim).forEach(f => {
+      const r = Math.max(1, Math.min(5, Number(f.rating) || 5));
+      const c = document.createElement('article');
+      c.className = 'rev-card' + (f.pinned ? ' pinned' : '');
+      c.innerHTML = `
+        <div class="rev-top">
+          <div>
+            <div class="rev-name">${f.pinned ? '📌 ' : ''}${esc(f.name || 'Pelawat')}</div>
+            <div class="rev-meta">${esc(fmtDateTime(f.ts))}</div>
+          </div>
+          <div class="rev-stars" aria-label="${r} bintang">${'★'.repeat(r)}${'☆'.repeat(5 - r)}</div>
+        </div>
+        <div class="rev-txt">${esc(f.comment || '')}</div>
+        ${f.reply ? `<div class="rev-reply"><strong>Balasan ${esc(settings.brand || 'Jurugambar')}</strong>${esc(f.reply)}</div>` : ''}`;
+      g.appendChild(c);
+    });
+    $('fbMoreWrap').classList.toggle('hide', sorted.length <= fbLim);
+  }
+
+  function renderAdmFb() {
+    const g = $('sFbList'); if (!g) return;
+    $('sFbCnt').textContent = String(feedbackList.length);
+    g.innerHTML = '';
+    if (!feedbackList.length) {
+      g.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;text-align:center">Belum ada feedback diterima.</div>';
+      return;
+    }
+    feedbackList.slice(0, 100).forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'm-row';
+      row.style.flexWrap = 'wrap';
+      row.innerHTML = `
+        <div style="flex:1;min-width:190px;font-size:12px;line-height:1.45">
+          <strong>${esc(f.name || 'Pelawat')}</strong> <span style="color:#facc15">${'★'.repeat(Math.max(1, Math.min(5, Number(f.rating) || 5)))}</span>
+          ${f.contact ? `<span style="color:var(--lime);margin-left:6px">${esc(f.contact)}</span>` : ''}
+          <div style="color:#dce6df;margin-top:2px">${esc(f.comment || '')}</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:2px">${esc(f.albumTitle || f.slug || 'Umum')} • ${esc(fmtDateTime(f.ts))}</div>
+        </div>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="btn btn-glass btn-sm js-pin">${f.pinned ? 'Unpin' : 'Pin'}</button>
+          <button type="button" class="btn btn-danger btn-sm js-del">Padam</button>
+        </div>
+        <div class="reply-box">
+          <input type="text" class="inp js-rep-inp" value="${esc(f.reply || '')}" placeholder="Tulis balasan jurugambar...">
+          <button type="button" class="btn btn-lime btn-sm js-rep-save">Balas</button>
+        </div>`;
+      row.querySelector('.js-pin').onclick = () => {
+        f.pinned = !f.pinned;
+        saveFb(); renderAdmFb(); render();
+      };
+      row.querySelector('.js-del').onclick = () => {
+        feedbackList = feedbackList.filter(x => x.id !== f.id);
+        saveFb(); renderAdmFb(); render();
+      };
+      row.querySelector('.js-rep-save').onclick = () => {
+        f.reply = row.querySelector('.js-rep-inp').value.trim();
+        saveFb(); render(); toast('Balasan disimpan ✓');
+      };
+      g.appendChild(row);
+    });
+  }
+
+  async function syncExternalFeedback() {
+    const url = getSyncUrl();
+    const diag = $('sSyncDiag');
+    if (!url) {
+      if (diag) { diag.className = 'diag'; diag.textContent = 'Mod lokal / Google Drive aktif.'; }
+      return;
+    }
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      let remote = [];
+      if (Array.isArray(data)) remote = data.filter(Boolean);
+      else if (data && Array.isArray(data.feedback)) remote = data.feedback;
+      else if (data && typeof data === 'object') remote = Object.values(data).filter(x => x && typeof x === 'object');
+      if (remote.length) {
+        feedbackList = mergeRemoteItems(feedbackList, remote);
+        saveFb();
+        renderAdmFb();
+        render();
+      }
+      if (diag) { diag.className = 'diag ok'; diag.textContent = `Disambung ✓ (${feedbackList.length} ulasan)`; }
+    } catch (e) {
+      if (diag) { diag.className = 'diag err'; diag.textContent = `Gagal sync: ${e.message}`; }
+    }
+  }
+
+  /* Kod tambahan Google Apps Script untuk logEvent + feedback + Email/Telegram server */
+  const CODE_GS_SNIPPET = `// === TAMBAHAN NOTIFIKASI & FEEDBACK (Paste ke Code.gs) ===
+// 1. (Pilihan) Isi NOTIFY_EMAIL untuk alert masuk Gmail,
+//    atau Script Properties: TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID
+const NOTIFY_EMAIL = ''; // contoh: 'gmailanda@gmail.com'
+
+function ensureLogSheet_(ss) {
+  let sh = ss.getSheetByName('Notifications');
+  if (!sh) {
+    sh = ss.insertSheet('Notifications');
+    sh.appendRow(['eventId', 'eventType', 'albumSlug', 'albumTitle', 'details', 'visitorId', 'device', 'ts']);
+  }
+  return sh;
+}
+function ensureFbSheet_(ss) {
+  let sh = ss.getSheetByName('Feedback');
+  if (!sh) {
+    sh = ss.insertSheet('Feedback');
+    sh.appendRow(['id', 'slug', 'albumTitle', 'name', 'contact', 'rating', 'comment', 'ts', 'reply', 'pinned']);
+  }
+  return sh;
+}
+function sendOwnerAlert_(title, body) {
+  if (NOTIFY_EMAIL) {
+    try { MailApp.sendEmail(NOTIFY_EMAIL, title, body); } catch (e) {}
+  }
+  const props = PropertiesService.getScriptProperties();
+  const tok = props.getProperty('TELEGRAM_BOT_TOKEN');
+  const cid = props.getProperty('TELEGRAM_CHAT_ID');
+  if (tok && cid) {
+    try {
+      UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/sendMessage', {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify({ chat_id: cid, text: title + '\\n' + body }),
+        muteHttpExceptions: true
+      });
+    } catch (e) {}
+  }
+}
+
+// === Di dalam doPost(e), SEBELUM semakan secret admin: ===
+// if (body.action === 'logEvent' || body.action === 'submitFeedback') {
+//   const ss = SpreadsheetApp.openById(SHEET_ID);
+//   const sh = ensureLogSheet_(ss);
+//   sh.appendRow([body.eventId || '', body.eventType || 'event', body.albumSlug || '', body.albumTitle || '', body.details || '', body.visitorId || '', body.device || '', body.ts || Date.now()]);
+//   if (body.action === 'submitFeedback' && body.feedback) {
+//     const f = body.feedback;
+//     ensureFbSheet_(ss).appendRow([f.id, f.slug, f.albumTitle, f.name, f.contact || '', f.rating, f.comment, f.ts, '', false]);
+//   }
+//   sendOwnerAlert_('[FNG] ' + String(body.eventType || '').toUpperCase() + ' - ' + (body.albumTitle || ''), body.details + '\\nPeranti: ' + (body.device || '') + ' (' + (body.visitorId || '') + ')');
+//   return jsonOut({ ok: true });
+// }
+
+// === Di dalam doGet(e), tambah pada JSON output (jika mahu sync ke Inbox Admin): ===
+// const nRows = ensureLogSheet_(ss).getDataRange().getValues().slice(1).slice(-100).reverse();
+// notifications: nRows.map(r => ({ id: r[0], type: r[1], albumSlug: r[2], albumTitle: r[3], details: r[4], visitorId: r[5], device: r[6], ts: Number(r[7]) || 0 })),
+// const fRows = ensureFbSheet_(ss).getDataRange().getValues().slice(1).reverse();
+// feedback: fRows.map(r => ({ id: r[0], slug: r[1], albumTitle: r[2], name: r[3], contact: r[4], rating: Number(r[5]) || 5, comment: r[6], ts: Number(r[7]) || 0, reply: r[8] || '', pinned: Boolean(r[9]) })),`;
+
+  /* Render */
+  function render() {
+    applyChrome();
+    const isAdmin = Boolean(adminSecret);
+    const badgeHtml = `<span id="admHdrBadge" class="notif-badge hide">0</span>`;
+    $('adminBtn').innerHTML = isAdmin
+      ? `⚙ <span class="hide-xs">Settings</span>${badgeHtml}`
+      : `🔒 <span class="hide-xs">Admin</span>${badgeHtml}`;
+    $('adminBtn').classList.toggle('btn-lime', isAdmin);
+    $('adminBtn').classList.toggle('btn-glass', !isAdmin);
+    updNotifBadges();
+
+    $('albNewBtn').classList.toggle('hide', !isAdmin);
+    $('albUploadBtn').classList.toggle('hide', !isAdmin);
+
+    const alb = curSlug ? albums.find(a => a.slug === curSlug) : null;
+    const inAlbum = Boolean(curSlug && alb && (isAdmin || alb.status === 'published'));
+
+    $('albumsView').classList.toggle('hide', inAlbum);
+    $('photosView').classList.toggle('hide', !inAlbum);
+    $('backBtn').classList.toggle('hide', !(inAlbum && isAdmin));
+    $('brandLink').classList.toggle('no-nav', inAlbum && !isAdmin);
+    $('copyAlbBtn').classList.toggle('hide', !inAlbum || settings.allowShare === false);
+    $('phoAdmActions').classList.toggle('hide', !(inAlbum && isAdmin));
+    $('phoDropHint').classList.toggle('hide', !(inAlbum && isAdmin));
+
+    if (inAlbum) {
+      renderPhotos(alb);
+      renderFeedbackWall(alb);
+    } else {
+      renderAlbums();
+    }
+    updBulkBar();
+  }
+
+  function renderAlbums() {
+    const isAdmin = Boolean(adminSecret);
+    const q = $('albSearch').value.trim().toLowerCase();
+    $('albSortBtn').textContent = albSort === 'newest' ? 'Terbaru ↓' : 'Terlama ↑';
+
+    const g = $('albumsGrid');
+    g.innerHTML = '';
+
+    if (!loaded) {
+      if (lastError) {
+        const isFile = location.protocol === 'file:';
+        g.innerHTML = `
+          <div class="state-box">
+            <strong>Gagal sambung ke Google Drive</strong>
+            <div style="font-size:13px;color:#fecaca">${esc(lastError)}</div>
+            <div class="state-tips">
+              <strong>Cara baiki:</strong>
+              <ol>
+                ${isFile ? '<li>Jangan buka terus melalui <code>file://</code> — upload <code>index.html</code> ke <strong>GitHub Pages</strong> (<code>https://...</code>), atau uji di Mac guna Terminal: <code>python3 -m http.server 8000</code> lepas tu buka <code>http://localhost:8000</code>.</li>' : ''}
+                <li>Dalam Google Apps Script: tekan <strong>Deploy → Manage deployments</strong>, pastikan <strong>Who has access = Anyone</strong> dan URL hujungnya <code>/exec</code>.</li>
+                <li>Jika ada extension/ad-blocker Chrome yang sekat <code>script.google.com</code>, cuba tutup sekejap atau buka dalam tetingkap Incognito.</li>
+              </ol>
+            </div>
+            <div class="state-btns">
+              <button type="button" class="btn btn-cta btn-sm" id="retrySyncBtn">Cuba Lagi</button>
+              <button type="button" class="btn btn-glass btn-sm" id="errOpenAdmBtn">Semak URL Drive</button>
+            </div>
+          </div>`;
+        g.querySelector('#retrySyncBtn').onclick = () => syncData({ silent: false });
+        g.querySelector('#errOpenAdmBtn').onclick = () => { updAdminModal(); openM('adminModal'); };
+      } else {
+        g.innerHTML = '<div class="state-box"><div class="spinner"></div><strong>Memuatkan album...</strong>Sila tunggu sebentar.</div>';
+      }
+      $('albCount').textContent = '—';
+      return;
+    }
+
+    let list = albums.filter(a => isAdmin || a.status === 'published');
+    if (q) list = list.filter(a => `${a.title} ${a.slug} ${a.dateLabel} ${a.loc}`.toLowerCase().includes(q));
+    list = sortByCreated(list, albSort);
+
+    $('albCount').textContent = `${list.length} album`;
+    if (!list.length) {
+      g.innerHTML = q
+        ? '<div class="state-box"><strong>Tiada album sepadan</strong>Cuba kata kunci lain.</div>'
+        : `<div class="state-box"><strong>Belum ada album</strong>${isAdmin ? 'Tekan <strong>+ Cipta Album</strong> di atas untuk buat album pertama.' : 'Tambah folder album dalam Google Drive untuk papar di sini.'}</div>`;
+      return;
+    }
+
+    list.forEach(a => {
+      const albPhotos = sortByCreated(photos.filter(p => p.slug === a.slug), 'newest');
+      const cov = albPhotos[0];
+      const covHtml = cov && cov.fileId
+        ? `<img src="${esc(driveThumb(cov.fileId, 700))}" data-fid="${esc(cov.fileId)}" data-w="700" data-fb2="${esc(cov.viewUrl)}" alt="${esc(a.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+        : '<div class="alb-empty-cover">Tiada gambar lagi</div>';
+
+      const dateStr = a.ts ? fmtDate(a.ts) : (a.dateLabel || '—');
+      const locStr = a.loc ? ` • ${a.loc}` : '';
+      const statusBadge = isAdmin
+        ? `<span class="chip ${esc(a.status)}">${a.status === 'published' ? 'Live' : esc(a.status)}</span>`
+        : '<span></span>';
+      const adminBtns = isAdmin
+        ? `<button type="button" class="btn btn-glass btn-sm js-edit">Edit</button>
+           <button type="button" class="btn btn-lime btn-sm js-up">Upload</button>
+           <button type="button" class="btn btn-danger btn-sm js-del">Padam</button>`
+        : '';
+
+      const card = document.createElement('article');
+      card.className = 'album-card';
+      card.innerHTML = `
+        <div class="alb-cover">
+          ${covHtml}
+          <div class="alb-ov">
+            <div class="alb-top">${statusBadge}</div>
+            <span class="cnt-chip">${albPhotos.length} gambar</span>
+          </div>
+        </div>
+        <div class="alb-body">
+          <div class="alb-title">${esc(a.title)}</div>
+          <div class="alb-meta">Dicipta: ${esc(dateStr)}${esc(locStr)}</div>
+          <div class="alb-actions">
+            <button type="button" class="btn btn-cta btn-sm js-open">Buka</button>
+            <button type="button" class="btn btn-glass btn-sm btn-copy js-copy">Salin Link</button>
+            ${adminBtns}
+          </div>
+        </div>`;
+
+      card.querySelector('.alb-cover').onclick = card.querySelector('.js-open').onclick = () => goAlbum(a.slug);
+      card.querySelector('.js-copy').onclick = e => copyText(shareUrl(a.slug), e.currentTarget);
+      if (isAdmin) {
+        card.querySelector('.js-edit').onclick = () => openAlbumModal(a);
+        card.querySelector('.js-up').onclick = () => openUploadModal(a.slug);
+        card.querySelector('.js-del').onclick = () => confirmAction(
+          `Padam album "${a.title}"?`,
+          'Folder album & semua gambar di dalamnya akan dipindahkan ke Trash Google Drive dan dibuang dari Google Sheet.',
+          () => deleteAlbum(a)
+        );
+      }
+      g.appendChild(card);
+    });
+  }
+
+  function renderPhotos(alb) {
+    const allAlbPhotos = photos.filter(p => p.slug === alb.slug);
+    const favCnt = allAlbPhotos.filter(p => favs.has(favKey(p))).length;
+
+    $('curAlbTitle').textContent = alb.title;
+    $('curAlbMeta').textContent = (alb.ts ? `Dicipta ${fmtDate(alb.ts)}` : (alb.dateLabel || 'Album')) + (alb.loc ? ` • ${alb.loc}` : '');
+    $('phoSortBtn').textContent = phoSort === 'newest' ? 'Terbaru ↓' : 'Terlama ↑';
+
+    const fBtn = $('favFilterBtn');
+    fBtn.classList.toggle('hide', settings.allowFav === false);
+    if (settings.allowFav === false) favOnly = false;
+    fBtn.classList.toggle('btn-fav-on', favOnly);
+    fBtn.classList.toggle('btn-glass', !favOnly);
+    fBtn.innerHTML = `${favOnly ? '♥' : '♡'} <span id="favFilterCnt">${favCnt ? favCnt : 'Favorite'}</span>`;
+
+    const list = getAlbumPhotoList(alb);
+    lbList = list;
+    $('phoCount').textContent = `${list.length} gambar`;
+    $('curAlbSub').textContent = favOnly
+      ? `${list.length} gambar favorite daripada ${allAlbPhotos.length}`
+      : `${allAlbPhotos.length} gambar • susunan date created (${phoSort === 'newest' ? 'terbaru dahulu' : 'terlama dahulu'})`;
+
+    const g = $('photosGrid');
+    const selOn = selectMode || selectedIds.size > 0;
+    g.className = 'photo-grid'
+      + (selOn ? ' select-mode' : '')
+      + (cols >= 6 ? ' dense' : '')
+      + (cols >= 10 ? ' super-dense' : '');
+    g.innerHTML = '';
+
+    if (!list.length) {
+      g.innerHTML = favOnly
+        ? '<div class="state-box"><strong>Tiada gambar favorite lagi</strong>Tekan gambar dan pilih ikon <strong>Favorite</strong> untuk simpan di sini.</div>'
+        : `<div class="state-box"><strong>Album ini kosong</strong>${adminSecret ? 'Klik kotak di atas atau tekan <strong>+ Upload Gambar</strong> untuk masukkan gambar.' : 'Upload gambar ke dalam folder album ini di Google Drive.'}</div>`;
+      return;
+    }
+
+    const thumbW = cols <= 2 ? 900 : cols <= 5 ? 600 : 400;
+    list.forEach((p, idx) => {
+      const sel = selectedIds.has(p.id);
+      const isFav = favs.has(favKey(p));
+      const imgUrl = p.fileId ? driveThumb(p.fileId, thumbW) : p.viewUrl;
+      const c = document.createElement('article');
+      c.className = 'p-card' + (sel ? ' is-sel' : '');
+      c.innerHTML = `
+        <img src="${esc(imgUrl)}" data-fid="${esc(p.fileId)}" data-w="${thumbW}" data-fb2="${esc(p.viewUrl)}" alt="${esc(p.file)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        ${isFav ? '<svg class="p-fav" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' : ''}
+        <div class="p-ov"><span class="p-date">${esc(fmtDateTime(p.ts))}</span></div>`;
+      c.onclick = () => {
+        if (selectMode || selectedIds.size > 0) toggleSel(p.id, c);
+        else openLb(idx);
+      };
+      g.appendChild(c);
+    });
+  }
+
+  /* ===================================================
+     FETCH BLOB & GALLERY DOWNLOAD (ANDROID & IPHONE)
+     =================================================== */
+  function extFromMime(mime) {
+    const m = String(mime || '').toLowerCase();
+    if (m.includes('png')) return '.png';
+    if (m.includes('webp')) return '.webp';
+    if (m.includes('gif')) return '.gif';
+    if (m.includes('heic')) return '.heic';
+    return '.jpg';
+  }
+
+  function makeSafeFile(blob, rawName, usedNames) {
+    const mime = (blob && blob.type && blob.type.startsWith('image/')) ? blob.type : 'image/jpeg';
+    let base = String(rawName || 'gambar').replace(/[\\/:*?"<>|]/g, '_').trim() || 'gambar';
+    const hasExt = /\.(jpe?g|png|webp|gif|heic)$/i.test(base);
+    if (!hasExt) base += extFromMime(mime);
+    if (mime === 'image/webp' && /\.jpe?g$/i.test(base)) base = base.replace(/\.jpe?g$/i, '.webp');
+    let finalName = base;
+    if (usedNames) {
+      let k = 2;
+      const dot = base.lastIndexOf('.');
+      const stem = dot > 0 ? base.slice(0, dot) : base;
+      const ext = dot > 0 ? base.slice(dot) : '';
+      while (usedNames.has(finalName.toLowerCase())) {
+        finalName = `${stem}_${k++}${ext}`;
+      }
+      usedNames.add(finalName.toLowerCase());
+    }
+    return new File([blob], finalName, { type: mime });
+  }
+
+  async function fetchOneBlob(p, signal) {
+    const key = favKey(p);
+    if (blobCache.has(key)) return blobCache.get(key);
+
+    const candidates = [];
+    if (p.fileId) {
+      candidates.push(driveFullUrl(p.fileId));
+      candidates.push(driveThumb(p.fileId, 2400));
+    }
+    if (p.viewUrl && !candidates.includes(p.viewUrl)) candidates.push(p.viewUrl);
+
+    for (const u of candidates) {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 14000);
+      const onOuterAbort = () => ac.abort();
+      if (signal) signal.addEventListener('abort', onOuterAbort, { once: true });
+      try {
+        const res = await fetch(u, { mode: 'cors', credentials: 'omit', signal: ac.signal });
+        if (!res.ok) continue;
+        const blob = await res.blob();
+        if (blob && blob.size > 1500 && (!blob.type || blob.type.startsWith('image/'))) {
+          if (blobCache.size >= 8) blobCache.delete(blobCache.keys().next().value);
+          blobCache.set(key, blob);
+          return blob;
+        }
+      } catch (e) {
+        if (signal && signal.aborted) throw new Error('ABORTED');
+      } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onOuterAbort);
+      }
+    }
+    return null;
+  }
+
+  function triggerBlobDownload(file) {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function triggerLinkDownloads(list) {
+    list.forEach((p, idx) => {
+      setTimeout(() => {
+        const target = p.downloadUrl || p.viewUrl;
+        if (!target) return;
+        const a = document.createElement('a');
+        a.href = target;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }, idx * 380);
+    });
+  }
+
+  function canShareFiles(files) {
+    try {
+      return Boolean(files.length && navigator.canShare && navigator.canShare({ files }));
+    } catch (e) { return false; }
+  }
+
+  function showDlModalState(title, status, note, pct, buttons) {
+    $('dlTitle').textContent = title;
+    $('dlStatus').textContent = status;
+    $('dlNote').textContent = note || '';
+    $('dlNote').classList.toggle('hide', !note);
+    $('dlProgWrap').classList.toggle('hide', pct === null);
+    if (pct !== null) $('dlProgBar').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    const box = $('dlBtns');
+    box.innerHTML = '';
+    (buttons || []).forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ' + (b.cls || 'btn-glass');
+      btn.style.width = '100%';
+      btn.textContent = b.label;
+      btn.onclick = b.onClick;
+      box.appendChild(btn);
+    });
+    if (!$('dlModal').classList.contains('open')) openM('dlModal');
+  }
+
+  $('dlCloseX').onclick = () => closeM('dlModal');
+
+  async function downloadSinglePhoto(p) {
+    if (settings.allowDl === false && !adminSecret) { toast('Muat turun dinyahaktifkan buat sementara.', 'err'); return; }
+    const alb = albums.find(a => a.slug === p.slug);
+    notifyEvent('download', {
+      albumSlug: p.slug,
+      albumTitle: alb ? alb.title : p.slug,
+      details: `Download 1 gambar: ${p.file}`,
+      meta: { count: 1, files: [p.file] }
+    });
+    const key = favKey(p);
+    if (blobCache.has(key)) {
+      const file = makeSafeFile(blobCache.get(key), p.file);
+      if (isIOS && canShareFiles([file])) {
+        try {
+          await navigator.share({ files: [file], title: file.name });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      triggerBlobDownload(file);
+      toast(isAndroid ? 'Disimpan ke Galeri (Downloads) ✓' : 'Muat turun dimulakan ✓');
+      return;
+    }
+
+    toast('Menyediakan gambar...', 'ok', 4000);
+    const blob = await fetchOneBlob(p);
+    if (!blob) {
+      const target = p.downloadUrl || p.viewUrl;
+      if (target) {
+        window.open(target, '_blank', 'noopener,noreferrer');
+        toast(isIOS
+          ? 'Dibuka melalui Google Drive — tekan ikon kongsi & Save Image untuk masuk Photos.'
+          : 'Muat turun dibuka melalui Google Drive ✓', 'ok', 4800);
+      }
+      return;
+    }
+    const file = makeSafeFile(blob, p.file);
+    if (isIOS && canShareFiles([file])) {
+      try {
+        await navigator.share({ files: [file], title: file.name });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showDlModalState(
+          'Simpan ke Galeri iPhone',
+          `Gambar "${file.name}" dah siap.`,
+          'Tekan butang di bawah kemudian pilih "Save Image" untuk simpan terus ke Photos.',
+          null,
+          [
+            {
+              label: 'Simpan ke Photos', cls: 'btn-lime',
+              onClick: async () => {
+                try { await navigator.share({ files: [file], title: file.name }); closeM('dlModal'); }
+                catch (e) { if (!e || e.name !== 'AbortError') { triggerBlobDownload(file); closeM('dlModal'); } }
+              }
+            },
+            { label: 'Muat Turun ke Files', cls: 'btn-glass', onClick: () => { triggerBlobDownload(file); closeM('dlModal'); } }
+          ]
+        );
+        return;
+      }
+    }
+    triggerBlobDownload(file);
+    toast(isAndroid ? 'Disimpan ke Galeri (Downloads) ✓' : 'Muat turun selesai ✓');
+  }
+
+  async function shareSinglePhoto(p) {
+    const shareLink = shareUrl(p.slug);
+    const key = favKey(p);
+    if (blobCache.has(key)) {
+      const file = makeSafeFile(blobCache.get(key), p.file);
+      if (canShareFiles([file])) {
+        try {
+          await navigator.share({ files: [file], title: file.name });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: p.file, url: shareLink });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    copyText(shareLink, null, 'Link album disalin untuk dikongsi ✓');
+  }
+
+  async function bulkDownload(ids) {
+    if (settings.allowDl === false && !adminSecret) { toast('Muat turun dinyahaktifkan buat sementara.', 'err'); return; }
+    const list = photos.filter(p => ids.includes(p.id));
+    if (!list.length) return;
+    if (list.length === 1) { downloadSinglePhoto(list[0]); return; }
+    const sampleNames = list.slice(0, 8).map(p => p.file).join(', ');
+    const moreTxt = list.length > 8 ? ` dan ${list.length - 8} lagi` : '';
+    const firstAlb = albums.find(a => a.slug === list[0].slug);
+    notifyEvent('download', {
+      albumSlug: list[0].slug,
+      albumTitle: firstAlb ? firstAlb.title : list[0].slug,
+      details: `Download ${list.length} gambar pilihan: ${sampleNames}${moreTxt}`,
+      meta: { count: list.length, files: list.map(p => p.file) }
+    });
+
+    dlAbort = new AbortController();
+    const signal = dlAbort.signal;
+    const usedNames = new Set();
+    const files = [];
+    const failed = [];
+
+    showDlModalState(
+      `Menyediakan ${list.length} Gambar`,
+      `Mengambil gambar 0 / ${list.length}...`,
+      'Sila kekal di halaman ini sehingga siap.',
+      4,
+      [{ label: 'Batal', cls: 'btn-glass', onClick: () => closeM('dlModal') }]
+    );
+
+    try {
+      for (let i = 0; i < list.length; i++) {
+        if (signal.aborted) return;
+        const p = list[i];
+        showDlModalState(
+          `Menyediakan ${list.length} Gambar`,
+          `Mengambil ${i + 1} / ${list.length}: ${p.file}`,
+          '',
+          Math.round((i / list.length) * 100),
+          [{ label: 'Batal', cls: 'btn-glass', onClick: () => closeM('dlModal') }]
+        );
+        const blob = await fetchOneBlob(p, signal);
+        if (blob) files.push(makeSafeFile(blob, p.file, usedNames));
+        else failed.push(p);
+      }
+    } catch (err) {
+      if (signal.aborted) return;
+    } finally {
+      dlAbort = null;
+    }
+
+    if (!files.length) {
+      showDlModalState(
+        'Perlukan Pautan Google Drive',
+        `Pelayar tak dapat ambil ${failed.length} fail terus kerana sekatan CORS Google Drive.`,
+        isIOS
+          ? 'Pada iPhone, pautan Drive akan disimpan ke app Files. Buka fail atau tekan ikon kongsi → Save Images untuk masuk ke Photos.'
+          : 'Tekan butang di bawah untuk muat turun satu-satu terus ke Downloads (akan muncul dalam Galeri Android).',
+        null,
+        [
+          { label: `Muat Turun ${failed.length} Pautan Drive`, cls: 'btn-lime', onClick: () => { triggerLinkDownloads(failed); closeM('dlModal'); } },
+          { label: 'Tutup', cls: 'btn-glass', onClick: () => closeM('dlModal') }
+        ]
+      );
+      return;
+    }
+
+    /* iPhone / iPad: Web Share Sheet "Save X Images" terus ke Photos! */
+    if (isIOS && canShareFiles(files.slice(0, Math.min(files.length, SHARE_BATCH)))) {
+      const batches = [];
+      for (let i = 0; i < files.length; i += SHARE_BATCH) {
+        batches.push(files.slice(i, i + SHARE_BATCH));
+      }
+      const buttons = batches.map((batch, bi) => {
+        const range = batches.length > 1 ? ` (Pek ${bi + 1}/${batches.length}: ${batch.length} gambar)` : ` (${batch.length} gambar)`;
+        return {
+          label: `Simpan ke Galeri iPhone${range}`,
+          cls: bi === 0 ? 'btn-lime' : 'btn-glass',
+          onClick: async () => {
+            try {
+              await navigator.share({ files: batch, title: `Fazz Nak Gambar (${batch.length})` });
+              if (batches.length === 1) closeM('dlModal');
+            } catch (e) {
+              if (e && e.name !== 'AbortError') toast('Gagal buka menu kongsi — cuba Muat Turun ke Files.', 'err', 4500);
+            }
+          }
+        };
+      });
+      buttons.push({
+        label: `Muat Turun ke Files (${files.length})`,
+        cls: 'btn-glass',
+        onClick: () => {
+          files.forEach((f, idx) => setTimeout(() => triggerBlobDownload(f), idx * 280));
+          closeM('dlModal');
+          toast(`${files.length} gambar dihantar ke Downloads/Files ✓`);
+        }
+      });
+      if (failed.length) {
+        buttons.push({
+          label: `Pautan Drive untuk ${failed.length} baki`,
+          cls: 'btn-glass',
+          onClick: () => triggerLinkDownloads(failed)
+        });
+      }
+      buttons.push({ label: 'Tutup', cls: 'btn-glass', onClick: () => closeM('dlModal') });
+      showDlModalState(
+        `${files.length} Gambar Siap`,
+        'Tekan butang hijau di bawah, kemudian pilih "Save Images" / "Simpan Imej" untuk masuk terus ke Photos.',
+        failed.length ? `${failed.length} fail perlu dimuat turun melalui pautan Drive.` : '',
+        100,
+        buttons
+      );
+      return;
+    }
+
+    /* Android & Desktop: terus simpan ke Downloads (muncul dalam Galeri Android!) */
+    files.forEach((f, idx) => setTimeout(() => triggerBlobDownload(f), idx * 260));
+    const btns = [];
+    if (isAndroid && canShareFiles(files.slice(0, Math.min(files.length, SHARE_BATCH)))) {
+      btns.push({
+        label: `Simpan via Menu Kongsi (${Math.min(files.length, SHARE_BATCH)})`,
+        cls: 'btn-glass',
+        onClick: async () => {
+          try { await navigator.share({ files: files.slice(0, SHARE_BATCH) }); }
+          catch (e) {}
+        }
+      });
+    }
+    if (failed.length) {
+      btns.push({
+        label: `Muat Turun ${failed.length} Baki (Pautan Drive)`,
+        cls: 'btn-lime',
+        onClick: () => triggerLinkDownloads(failed)
+      });
+    }
+    btns.push({ label: 'Tutup', cls: 'btn-glass', onClick: () => closeM('dlModal') });
+
+    showDlModalState(
+      'Muat Turun Dimulakan ✓',
+      isAndroid
+        ? `${files.length} gambar sedang disimpan ke folder Downloads (akan muncul dalam Galeri Android).`
+        : `${files.length} gambar sedang dimuat turun ke peranti anda.`,
+      failed.length
+        ? `${failed.length} fail tak dapat ditarik terus — guna butang baki di bawah.`
+        : 'Jika browser tanya kebenaran muat turun banyak fail ("Multiple downloads"), tekan Allow / Benarkan.',
+      100,
+      btns
+    );
+  }
+
+  /* ===================================================
+     LIGHTBOX BORDERLESS FULLSCREEN & FAST SMOOTH SLIDER
+     =================================================== */
+  const LB_GAP = 16;
+  const LB_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const LB_BTN_MS = 165;
+  const LB_SNAP_MIN_MS = 95;
+  const LB_SNAP_MAX_MS = 185;
+  const lbSlots = [...document.querySelectorAll('#lbTrack .lb-slot')];
+  let lbPrevSlot = lbSlots[0];
+  let lbCurSlot = lbSlots[1];
+  let lbNextSlot = lbSlots[2];
+  let lbSlideW = 0;
+  let lbAnim = null;
+  let lbAnimSeq = 0;
+  let lbJustReset = false;
+  let lbDragMoved = false;
+  let lbSuppressClick = false;
+  let lbWheelLock = false;
+  let lbWheelIdle = null;
+  let lbWheelLastAbs = 0;
+
+  function lbMeasureW() {
+    const w = $('lbMedia').clientWidth || window.innerWidth || 1;
+    lbSlideW = w + LB_GAP;
+    return lbSlideW;
+  }
+
+  function lbPositionSlots() {
+    const multi = lbList.length > 1;
+    const zoomed = lbCurSlot.classList.contains('is-zoomed');
+    lbPrevSlot.style.transform = `translate3d(${-lbSlideW}px, 0, 0)`;
+    lbCurSlot.style.transform = 'translate3d(0, 0, 0)';
+    lbNextSlot.style.transform = `translate3d(${lbSlideW}px, 0, 0)`;
+    lbPrevSlot.style.visibility = multi && !zoomed ? 'visible' : 'hidden';
+    lbCurSlot.style.visibility = 'visible';
+    lbNextSlot.style.visibility = multi && !zoomed ? 'visible' : 'hidden';
+    $('lbMedia').classList.toggle('is-zoomed', zoomed);
+  }
+
+  function lbSetZoom(on) {
+    lbCurSlot.classList.toggle('is-zoomed', Boolean(on));
+    if (!on) {
+      lbCurSlot.scrollTop = 0;
+      lbCurSlot.scrollLeft = 0;
+    }
+    lbPositionSlots();
+  }
+
+  function lbClearZoomAll() {
+    lbSlots.forEach(s => {
+      s.classList.remove('is-zoomed');
+      s.scrollTop = 0;
+      s.scrollLeft = 0;
+    });
+    $('lbMedia').classList.remove('is-zoomed');
+  }
+
+  function lbFinishAnimNow() {
+    if (!lbAnim) return;
+    const a = lbAnim;
+    lbAnim = null;
+    clearTimeout(a.timer);
+    $('lbTrack').removeEventListener('transitionend', a.onEnd);
+    const track = $('lbTrack');
+    track.style.transition = 'none';
+    if (a.type === 'slide' && a.dir) {
+      lbRotateSlots(a.dir);
+      lbPositionSlots();
+      track.style.transform = 'translate3d(0, 0, 0)';
+      lbSyncNeighbors();
+      lbUpdateMetaFromImg(lbCurSlot.firstElementChild, lbList[lbIdx]);
+    } else if (a.type === 'close') {
+      track.style.transform = 'translate3d(0, 0, 0)';
+      $('lightboxModal').style.background = '#000';
+      if (a.after) a.after();
+      return;
+    } else {
+      track.style.transform = 'translate3d(0, 0, 0)';
+      $('lightboxModal').style.background = '#000';
+    }
+    lbJustReset = true;
+  }
+
+  function resetLbVisualState() {
+    if (lbAnim) {
+      const a = lbAnim;
+      lbAnim = null;
+      clearTimeout(a.timer);
+      $('lbTrack').removeEventListener('transitionend', a.onEnd);
+    }
+    clearTimeout(lbWheelIdle);
+    lbWheelLock = false;
+    lbWheelLastAbs = 0;
+    lbClearZoomAll();
+    const track = $('lbTrack');
+    track.style.transition = 'none';
+    track.style.transform = 'translate3d(0, 0, 0)';
+    $('lbMedia').classList.remove('is-dragging');
+    $('lightboxModal').style.background = '#000';
+    lbJustReset = false;
+  }
+
+  function lbRotateSlots(dir) {
+    if (dir > 0) {
+      const oldPrev = lbPrevSlot;
+      lbPrevSlot = lbCurSlot;
+      lbCurSlot = lbNextSlot;
+      lbNextSlot = oldPrev;
+    } else {
+      const oldNext = lbNextSlot;
+      lbNextSlot = lbCurSlot;
+      lbCurSlot = lbPrevSlot;
+      lbPrevSlot = oldNext;
+    }
+  }
+
+  function lbUpdateMetaFromImg(im, p) {
+    if (!p || lbList[lbIdx] !== p) return;
+    const parts = [fmtDateTime(p.ts)];
+    const sz = fmtBytes(p.sizeBytes);
+    if (sz) parts.push(sz);
+    if (im && im.complete && im.naturalWidth && im.naturalHeight) {
+      parts.push(`${im.naturalWidth}×${im.naturalHeight}`);
+    }
+    $('lbMeta').textContent = parts.join(' • ');
+  }
+
+  function lbFillSlot(slot, p) {
+    const im = slot.firstElementChild;
+    if (!p) {
+      slot.dataset.photoKey = '';
+      slot.classList.remove('is-loading');
+      im.removeAttribute('src');
+      im.alt = '';
+      im.onload = null;
+      return;
+    }
+    const key = favKey(p);
+    const targetSrc = p.fileId ? driveThumb(p.fileId, 1800) : p.viewUrl;
+    if (slot.dataset.photoKey === key && im.getAttribute('src')) {
+      if (im.complete && im.naturalWidth > 0) slot.classList.remove('is-loading');
+      if (slot === lbCurSlot) lbUpdateMetaFromImg(im, p);
+      return;
+    }
+    slot.dataset.photoKey = key;
+    slot.classList.add('is-loading');
+    delete im.dataset.fb1;
+    delete im.dataset.fb2Done;
+    im.dataset.fid = p.fileId || '';
+    im.dataset.w = '1800';
+    im.dataset.fb2 = p.viewUrl || '';
+    im.alt = p.file;
+    im.onload = () => {
+      if (slot.dataset.photoKey !== key) return;
+      slot.classList.remove('is-loading');
+      if (slot === lbCurSlot) lbUpdateMetaFromImg(im, p);
+    };
+    im.src = targetSrc || '';
+    if (im.complete && im.naturalWidth > 0) {
+      slot.classList.remove('is-loading');
+      if (slot === lbCurSlot) lbUpdateMetaFromImg(im, p);
+    }
+  }
+
+  function lbSyncNeighbors() {
+    const n = lbList.length;
+    if (n > 1) {
+      lbFillSlot(lbPrevSlot, lbList[(lbIdx - 1 + n) % n]);
+      lbFillSlot(lbNextSlot, lbList[(lbIdx + 1) % n]);
+      if (n > 2) {
+        preloadIdx((lbIdx + 2) % n);
+        preloadIdx((lbIdx - 2 + n) % n);
+      }
+    } else {
+      lbFillSlot(lbPrevSlot, null);
+      lbFillSlot(lbNextSlot, null);
+    }
+  }
+
+  function lbUpdateHeader(p) {
+    if (!p) return;
+    $('lbCnt').textContent = `${lbIdx + 1} / ${lbList.length}`;
+    $('lbFile').textContent = p.file;
+    lbUpdateMetaFromImg(lbCurSlot.firstElementChild, p);
+    updLbButtons(p);
+    const multi = lbList.length > 1;
+    $('lbPrev').classList.toggle('hide', !multi);
+    $('lbNext').classList.toggle('hide', !multi);
+  }
+
+  function lbPrefetchCurrent(p) {
+    if (!p || !p.fileId) return;
+    const key = favKey(p);
+    if (!blobCache.has(key)) fetchOneBlob(p).catch(() => {});
+  }
+
+  function openLb(idx) {
+    if (!lbList.length) return;
+    lbIdx = Math.max(0, Math.min(lbList.length - 1, idx));
+    $('lbShell').classList.remove('ui-hidden');
+    resetLbVisualState();
+    openM('lightboxModal');
+    lbMeasureW();
+    lbPositionSlots();
+    updLb();
+  }
+
+  function preloadIdx(idx) {
+    const p = lbList[idx];
+    if (!p || !p.fileId) return;
+    const im = new Image();
+    im.referrerPolicy = 'no-referrer';
+    im.src = driveThumb(p.fileId, 1800);
+  }
+
+  function updLbButtons(p) {
+    const isFav = favs.has(favKey(p));
+    const isSel = selectedIds.has(p.id);
+    $('lbFavBtn').classList.toggle('is-fav', isFav);
+    $('lbSelBtn').classList.toggle('is-sel', isSel);
+    $('lbSelLbl').textContent = isSel ? 'Selected' : 'Select';
+    $('lbDlBtn').classList.toggle('hide', settings.allowDl === false);
+    $('lbShareBtn').classList.toggle('hide', settings.allowShare === false);
+    $('lbFavBtn').classList.toggle('hide', settings.allowFav === false);
+  }
+
+  function updLb() {
+    const p = lbList[lbIdx];
+    if (!p) return;
+    lbClearZoomAll();
+    lbPositionSlots();
+    lbFillSlot(lbCurSlot, p);
+    lbSyncNeighbors();
+    lbUpdateHeader(p);
+    lbPrefetchCurrent(p);
+  }
+
+  function lbAnimateTo(targetX, ms, type, dir, after) {
+    const track = $('lbTrack');
+    if (lbJustReset) {
+      void track.offsetWidth;
+      lbJustReset = false;
+    }
+    const id = ++lbAnimSeq;
+    const finish = () => {
+      if (!lbAnim || lbAnim.id !== id) return;
+      lbFinishAnimNow();
+      if (after && type !== 'close') after();
+    };
+    const onEnd = e => {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      finish();
+    };
+    const timer = setTimeout(finish, ms + 45);
+    lbAnim = { id, type, dir, timer, onEnd, after };
+    track.addEventListener('transitionend', onEnd);
+    track.style.transition = `transform ${ms}ms ${LB_EASE}`;
+    track.style.transform = `translate3d(${targetX}px, 0, 0)`;
+  }
+
+  const stepLb = (dir, opts = {}) => {
+    if (lbList.length < 2) return;
+    if (lbAnim) lbFinishAnimNow();
+    if (lbCurSlot.classList.contains('is-zoomed')) lbSetZoom(false);
+    lbMeasureW();
+    lbPositionSlots();
+    const n = lbList.length;
+    lbIdx = (lbIdx + dir + n) % n;
+    const p = lbList[lbIdx];
+    const targetSlot = dir > 0 ? lbNextSlot : lbPrevSlot;
+    lbFillSlot(targetSlot, p);
+    $('lbCnt').textContent = `${lbIdx + 1} / ${n}`;
+    $('lbFile').textContent = p.file;
+    lbUpdateMetaFromImg(targetSlot.firstElementChild, p);
+    updLbButtons(p);
+    lbPrefetchCurrent(p);
+    const ms = opts.ms || LB_BTN_MS;
+    const targetX = dir > 0 ? -lbSlideW : lbSlideW;
+    lbAnimateTo(targetX, ms, 'slide', dir);
+  };
+  $('lbPrev').onclick = e => { e.stopPropagation(); stepLb(-1); };
+  $('lbNext').onclick = e => { e.stopPropagation(); stepLb(1); };
+
+  window.addEventListener('resize', () => {
+    if (!$('lightboxModal').classList.contains('open')) return;
+    if (lbAnim) lbFinishAnimNow();
+    lbMeasureW();
+    lbPositionSlots();
+  });
+
+  $('lbDlBtn').onclick = () => {
+    const p = lbList[lbIdx];
+    if (p) downloadSinglePhoto(p);
+  };
+  $('lbShareBtn').onclick = () => {
+    const p = lbList[lbIdx];
+    if (p) shareSinglePhoto(p);
+  };
+  $('lbFavBtn').onclick = () => {
+    const p = lbList[lbIdx];
+    if (!p) return;
+    const k = favKey(p);
+    if (favs.has(k)) {
+      favs.delete(k);
+      toast('Dibuang dari Favorite.');
+    } else {
+      favs.add(k);
+      toast('Disimpan ke Favorite ♥');
+      const lastFavTs = favNotifyCooldown.get(k) || 0;
+      if (Date.now() - lastFavTs > 60000) {
+        favNotifyCooldown.set(k, Date.now());
+        const alb = albums.find(a => a.slug === p.slug);
+        notifyEvent('favorite', {
+          albumSlug: p.slug,
+          albumTitle: alb ? alb.title : p.slug,
+          details: `Pelawat favorite gambar "${p.file}" (jumlah favorite peranti: ${favs.size}).`,
+          meta: { file: p.file, fileId: p.fileId }
+        });
+      }
+    }
+    saveFavs();
+    updLbButtons(p);
+  };
+  $('lbSelBtn').onclick = () => {
+    const p = lbList[lbIdx];
+    if (!p) return;
+    if (selectedIds.has(p.id)) {
+      selectedIds.delete(p.id);
+    } else {
+      selectedIds.add(p.id);
+      selectMode = true;
+    }
+    updLbButtons(p);
+  };
+
+  /* Swipe live 1:1 (sentuhan & mouse drag), trackpad Mac, swipe bawah tutup, single-tap sorok UI, double-tap zoom */
+  let tapAt = 0;
+  let dragState = null;
+
+  function lbStartDrag(x, y, mode) {
+    if (lbCurSlot.classList.contains('is-zoomed')) return false;
+    if (lbAnim) lbFinishAnimNow();
+    lbMeasureW();
+    lbPositionSlots();
+    dragState = {
+      mode,
+      startX: x,
+      startY: y,
+      lastX: x,
+      lastY: y,
+      lastT: performance.now(),
+      vx: 0,
+      vy: 0,
+      axis: null,
+      dx: 0,
+      dy: 0
+    };
+    lbDragMoved = false;
+    $('lbTrack').style.transition = 'none';
+    if (mode === 'mouse') $('lbMedia').classList.add('is-dragging');
+    return true;
+  }
+
+  function lbMoveDrag(x, y) {
+    if (!dragState) return false;
+    const now = performance.now();
+    const dt = Math.max(8, now - dragState.lastT);
+    const dx = x - dragState.startX;
+    const dy = y - dragState.startY;
+    dragState.vx = 0.65 * ((x - dragState.lastX) / dt) + 0.35 * dragState.vx;
+    dragState.vy = 0.65 * ((y - dragState.lastY) / dt) + 0.35 * dragState.vy;
+    dragState.lastX = x;
+    dragState.lastY = y;
+    dragState.lastT = now;
+    dragState.dx = dx;
+    dragState.dy = dy;
+
+    if (!dragState.axis) {
+      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return false;
+      if (Math.abs(dx) >= Math.abs(dy)) dragState.axis = 'x';
+      else if (dy > 0) dragState.axis = 'y';
+      else { dragState = null; $('lbMedia').classList.remove('is-dragging'); return false; }
+      lbDragMoved = true;
+    }
+
+    const track = $('lbTrack');
+    if (dragState.axis === 'x') {
+      const multi = lbList.length > 1;
+      const shownX = multi ? dx : dx * 0.22;
+      track.style.transform = `translate3d(${shownX}px, 0, 0)`;
+      $('lightboxModal').style.background = '#000';
+      return true;
+    }
+    if (dragState.axis === 'y') {
+      const shownY = Math.max(0, dy);
+      const alpha = Math.max(0.32, 1 - shownY / 380);
+      track.style.transform = `translate3d(0, ${shownY}px, 0)`;
+      $('lightboxModal').style.background = `rgba(0,0,0,${alpha.toFixed(3)})`;
+      return true;
+    }
+    return false;
+  }
+
+  function lbEndDrag() {
+    if (!dragState) return;
+    const d = dragState;
+    dragState = null;
+    $('lbMedia').classList.remove('is-dragging');
+    if (lbDragMoved) {
+      lbSuppressClick = true;
+      setTimeout(() => { lbSuppressClick = false; }, 60);
+    }
+
+    const track = $('lbTrack');
+    if (d.axis === 'x') {
+      const multi = lbList.length > 1;
+      const fastFlick = Math.abs(d.vx) > 0.28 && Math.abs(d.dx) > 22;
+      const farEnough = Math.abs(d.dx) > lbSlideW * 0.16;
+      if (multi && (fastFlick || farEnough)) {
+        const dir = (fastFlick ? d.vx : d.dx) < 0 ? 1 : -1;
+        const targetX = dir > 0 ? -lbSlideW : lbSlideW;
+        const rem = Math.max(0, Math.abs(targetX - d.dx));
+        const speed = Math.max(Math.abs(d.vx) * 1.15, lbSlideW / 170);
+        const ms = Math.round(Math.max(LB_SNAP_MIN_MS, Math.min(LB_SNAP_MAX_MS, rem / speed)));
+        const n = lbList.length;
+        lbIdx = (lbIdx + dir + n) % n;
+        const p = lbList[lbIdx];
+        const targetSlot = dir > 0 ? lbNextSlot : lbPrevSlot;
+        lbFillSlot(targetSlot, p);
+        $('lbCnt').textContent = `${lbIdx + 1} / ${n}`;
+        $('lbFile').textContent = p.file;
+        lbUpdateMetaFromImg(targetSlot.firstElementChild, p);
+        updLbButtons(p);
+        lbPrefetchCurrent(p);
+        lbAnimateTo(targetX, ms, 'slide', dir);
+      } else {
+        const ms = Math.round(Math.max(105, Math.min(155, Math.abs(d.dx) / Math.max(lbSlideW / 160, 0.5))));
+        lbAnimateTo(0, ms, 'cancel', 0);
+      }
+    } else if (d.axis === 'y') {
+      const closeIt = d.dy > 90 || (d.vy > 0.45 && d.dy > 36);
+      if (closeIt) {
+        const id = ++lbAnimSeq;
+        const ms = 145;
+        const done = () => {
+          if (!lbAnim || lbAnim.id !== id) return;
+          lbAnim = null;
+          clearTimeout(timer);
+          track.removeEventListener('transitionend', onEnd);
+          closeM('lightboxModal');
+        };
+        const onEnd = e => {
+          if (e.target !== track || e.propertyName !== 'transform') return;
+          done();
+        };
+        const timer = setTimeout(done, ms + 45);
+        lbAnim = { id, type: 'close', dir: 0, timer, onEnd, after: () => closeM('lightboxModal') };
+        track.addEventListener('transitionend', onEnd);
+        track.style.transition = `transform ${ms}ms ${LB_EASE}`;
+        track.style.transform = `translate3d(0, ${Math.max(window.innerHeight * 0.45, d.dy + 220)}px, 0)`;
+        $('lightboxModal').style.background = 'rgba(0,0,0,0)';
+      } else {
+        lbAnimateTo(0, 140, 'cancel', 0);
+        $('lightboxModal').style.background = '#000';
+      }
+    }
+  }
+
+  $('lbMedia').addEventListener('touchstart', e => {
+    if (!e.touches || e.touches.length !== 1) { dragState = null; return; }
+    const t = e.touches[0];
+    lbStartDrag(t.clientX, t.clientY, 'touch');
+  }, { passive: true });
+  $('lbMedia').addEventListener('touchmove', e => {
+    if (!dragState || !e.touches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (lbMoveDrag(t.clientX, t.clientY) && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  $('lbMedia').addEventListener('touchend', () => lbEndDrag(), { passive: true });
+  $('lbMedia').addEventListener('touchcancel', () => lbEndDrag(), { passive: true });
+
+  /* Mouse drag di desktop */
+  $('lbMedia').addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    lbStartDrag(e.clientX, e.clientY, 'mouse');
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragState || dragState.mode !== 'mouse') return;
+    lbMoveDrag(e.clientX, e.clientY);
+  });
+  window.addEventListener('mouseup', () => {
+    if (dragState && dragState.mode === 'mouse') lbEndDrag();
+  });
+
+  /* Two-finger horizontal swipe pada trackpad Mac / Safari */
+  $('lbMedia').addEventListener('wheel', e => {
+    if (!$('lightboxModal').classList.contains('open') || lbCurSlot.classList.contains('is-zoomed')) return;
+    const ax = Math.abs(e.deltaX);
+    const ay = Math.abs(e.deltaY);
+    if (ax > ay * 1.15 && ax > 6) {
+      e.preventDefault();
+      clearTimeout(lbWheelIdle);
+      lbWheelIdle = setTimeout(() => { lbWheelLock = false; lbWheelLastAbs = 0; }, 140);
+      if (lbWheelLock && lbWheelLastAbs < 12 && ax > 22 && ax > lbWheelLastAbs * 1.8) {
+        lbWheelLock = false;
+      }
+      if (!lbWheelLock && ax >= 14 && lbList.length > 1) {
+        lbWheelLock = true;
+        stepLb(e.deltaX > 0 ? 1 : -1);
+      }
+      lbWheelLastAbs = ax;
+    }
+  }, { passive: false });
+
+  $('lbMedia').addEventListener('click', e => {
+    if (lbSuppressClick || lbDragMoved || e.target.closest('button')) return;
+    e.stopPropagation();
+    const now = Date.now();
+    if (now - tapAt < 270) {
+      clearTimeout(uiTapTimer);
+      lbSetZoom(!lbCurSlot.classList.contains('is-zoomed'));
+    } else {
+      uiTapTimer = setTimeout(() => {
+        $('lbShell').classList.toggle('ui-hidden');
+      }, 220);
+    }
+    tapAt = now;
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const openModals = [...document.querySelectorAll('.modal.open')];
+      if (openModals.length) closeM(openModals[openModals.length - 1].id);
+      return;
+    }
+    if ($('lightboxModal').classList.contains('open')) {
+      if (e.key === 'ArrowLeft') stepLb(-1);
+      else if (e.key === 'ArrowRight') stepLb(1);
+    }
+  });
+
+  /* Create / Edit Album */
+  function openAlbumModal(alb) {
+    if (!adminSecret) { updAdminModal(); openM('adminModal'); return; }
+    editAlbSlug = alb ? alb.slug : null;
+    $('amModTitle').textContent = alb ? 'Edit Album' : 'Cipta Album Baru';
+    $('amTitle').value = alb ? alb.title : '';
+    $('amSlug').value = alb ? alb.slug : '';
+    $('amSlug').disabled = Boolean(alb);
+    $('amSlugHint').textContent = alb
+      ? 'Slug dikunci semasa edit supaya pautan folder Google Drive kekal sama.'
+      : 'Dijana automatik daripada nama album.';
+    $('amDate').value = alb ? (fmtSheetDate(alb.dateLabel) || todayIso()) : todayIso();
+    $('amStatus').value = alb ? alb.status : 'published';
+    $('amLoc').value = alb ? (alb.loc || '') : '';
+    $('amErr').textContent = '';
+    $('amSaveBtn').disabled = false;
+    $('amSaveBtn').textContent = alb ? 'Simpan Perubahan' : 'Cipta Album';
+    openM('albumModal');
+    setTimeout(() => $('amTitle').focus(), 40);
+  }
+
+  $('amTitle').oninput = e => {
+    if (!editAlbSlug) $('amSlug').value = toSlug(e.target.value);
+  };
+
+  $('albumForm').onsubmit = async e => {
+    e.preventDefault();
+    const title = $('amTitle').value.trim();
+    const slug = editAlbSlug || toSlug($('amSlug').value || title);
+    const dateLabel = $('amDate').value || todayIso();
+    const status = $('amStatus').value || 'published';
+    const locationVal = $('amLoc').value.trim();
+
+    if (!title) { $('amErr').textContent = 'Sila masukkan nama album.'; return; }
+    if (!editAlbSlug && albums.some(a => a.slug === slug)) {
+      $('amErr').textContent = `Slug "${slug}" sudah wujud — tukar nama atau slug.`;
+      return;
+    }
+
+    const btn = $('amSaveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+    $('amErr').textContent = '';
+
+    try {
+      await drivePost({
+        action: 'createAlbum',
+        slug,
+        title,
+        status,
+        dateLabel,
+        location: locationVal
+      });
+      syncGen++;
+      lastSig = '';
+      const existing = albums.find(a => a.slug === slug);
+      if (existing) {
+        existing.title = title;
+        existing.status = status;
+        existing.dateLabel = dateLabel;
+        existing.loc = locationVal;
+        existing.fromDrive = true;
+      } else {
+        albums.unshift({
+          slug,
+          title,
+          status,
+          dateLabel,
+          loc: locationVal,
+          ts: parseTs('', dateLabel) || Date.now(),
+          fromDrive: true
+        });
+      }
+      loaded = true;
+      lastError = '';
+      setSyncPill('ok', `Live • ${albums.length} album`);
+      closeM('albumModal');
+      render();
+      toast(editAlbSlug ? `Album "${title}" dikemas kini ✓` : `Album "${title}" dicipta dalam Drive ✓`);
+    } catch (err) {
+      $('amErr').textContent = err.message;
+      toast('Gagal simpan album: ' + err.message, 'err', 5500);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = editAlbSlug ? 'Simpan Perubahan' : 'Cipta Album';
+    }
+  };
+
+  /* Upload Photos to Google Drive */
+  function fillUploadAlbums(preferredSlug) {
+    const sel = $('upAlbumSelect');
+    sel.innerHTML = '';
+    const sorted = sortByCreated(albums, 'newest');
+    if (!sorted.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '— Tiada album (cipta album dahulu) —';
+      sel.appendChild(opt);
+      return;
+    }
+    sorted.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.slug;
+      opt.textContent = a.title + (a.status !== 'published' ? ` [${a.status}]` : '');
+      sel.appendChild(opt);
+    });
+    if (preferredSlug && sorted.some(a => a.slug === preferredSlug)) {
+      sel.value = preferredSlug;
+    }
+  }
+
+  function openUploadModal(preferredSlug) {
+    if (!adminSecret) { updAdminModal(); openM('adminModal'); return; }
+    fillUploadAlbums(preferredSlug || curSlug);
+    $('upResizeChk').checked = driveResize;
+    $('upProgWrap').classList.add('hide');
+    $('upProgBar').style.width = '0%';
+    $('upDiag').className = 'diag hide';
+    $('upDiag').textContent = '';
+    $('upFileInput').value = '';
+    openM('uploadModal');
+  }
+
+  function fileToBase64(file, resize) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal baca fail: ' + file.name));
+      reader.onload = () => {
+        if (!resize || file.size < 450 * 1024) {
+          const raw = String(reader.result || '').replace(/^data:[^;]+;base64,/, '');
+          return resolve({ base64: raw, mimeType: file.type || 'image/jpeg', filename: file.name });
+        }
+        const img = new Image();
+        img.onerror = () => {
+          const raw = String(reader.result || '').replace(/^data:[^;]+;base64,/, '');
+          resolve({ base64: raw, mimeType: file.type || 'image/jpeg', filename: file.name });
+        };
+        img.onload = () => {
+          const max = 2048;
+          let w = img.width, h = img.height;
+          if (Math.max(w, h) > max) {
+            const s = max / Math.max(w, h);
+            w = Math.round(w * s);
+            h = Math.round(h * s);
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.86);
+          resolve({
+            base64: dataUrl.replace(/^data:[^;]+;base64,/, ''),
+            mimeType: 'image/jpeg',
+            filename: file.name.replace(/\.[^.]+$/, '') + '.jpg'
+          });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadFilesToAlbum(slug, fileList) {
+    const files = Array.from(fileList || []).filter(f => !f.type || f.type.startsWith('image/'));
+    if (!files.length) { toast('Pilih fail gambar sahaja.', 'err'); return; }
+    if (!slug) { toast('Sila cipta atau pilih album dulu.', 'err'); return; }
+    if (uploadBusy) { toast('Upload sedang berjalan...', 'err'); return; }
+
+    if (!$('uploadModal').classList.contains('open')) openUploadModal(slug);
+    else $('upAlbumSelect').value = slug;
+
+    uploadBusy = true;
+    const sel = $('upAlbumSelect');
+    const inp = $('upFileInput');
+    const doneBtn = $('upDoneBtn');
+    const progWrap = $('upProgWrap');
+    const progBar = $('upProgBar');
+    const diag = $('upDiag');
+    const doResize = $('upResizeChk').checked;
+
+    driveResize = doResize;
+    lsSet(K_RESIZE, doResize ? '1' : '0');
+    sel.disabled = true;
+    inp.disabled = true;
+    doneBtn.disabled = true;
+    progWrap.classList.remove('hide');
+    progBar.style.width = '4%';
+    diag.className = 'diag';
+
+    try {
+      const alb = albums.find(a => a.slug === slug);
+      if (!alb || !alb.fromDrive) {
+        diag.textContent = `Menyediakan subfolder album "${slug}" di Google Drive...`;
+        await drivePost({
+          action: 'createAlbum',
+          slug,
+          title: alb ? alb.title : slug,
+          status: alb ? alb.status : 'published',
+          dateLabel: alb ? (alb.dateLabel || todayIso()) : todayIso(),
+          location: alb ? (alb.loc || '') : ''
+        });
+        if (alb) alb.fromDrive = true;
+      }
+
+      let okCount = 0;
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        diag.className = 'diag';
+        diag.textContent = `Uploading ${i + 1} / ${files.length}: ${f.name}...`;
+        progBar.style.width = `${Math.round((i / files.length) * 100)}%`;
+
+        const enc = await fileToBase64(f, doResize);
+        const createdAt = new Date(f.lastModified || Date.now()).toISOString();
+        const res = await drivePost({
+          action: 'uploadPhoto',
+          albumSlug: slug,
+          filename: enc.filename,
+          mimeType: enc.mimeType,
+          base64: enc.base64,
+          caption: '',
+          isGroup: false,
+          createdAt
+        });
+        syncGen++;
+        lastSig = '';
+        photos.unshift(mapPhoto(Object.assign({
+          albumSlug: slug,
+          filename: enc.filename,
+          createdAt
+        }, res.photo || {})));
+        okCount++;
+        progBar.style.width = `${Math.round(((i + 1) / files.length) * 100)}%`;
+        render();
+      }
+      diag.className = 'diag ok';
+      diag.textContent = `Siap upload ${okCount} gambar ke Google Drive ✓`;
+      toast(`${okCount} gambar berjaya masuk album ✓`);
+    } catch (err) {
+      diag.className = 'diag err';
+      diag.textContent = 'Gagal upload: ' + err.message;
+      toast('Gagal upload: ' + err.message, 'err', 6000);
+    } finally {
+      uploadBusy = false;
+      sel.disabled = false;
+      inp.disabled = false;
+      doneBtn.disabled = false;
+      inp.value = '';
+      $('phoUpInput').value = '';
+      render();
+    }
+  }
+
+  /* Delete */
+  async function deleteAlbum(alb) {
+    try {
+      toast(`Memadam album "${alb.title}"...`, 'ok', 8000);
+      await drivePost({ action: 'deleteAlbum', slug: alb.slug });
+      syncGen++;
+      lastSig = '';
+      const dropIds = new Set(photos.filter(p => p.slug === alb.slug).map(p => p.id));
+      photos = photos.filter(p => p.slug !== alb.slug);
+      dropIds.forEach(id => selectedIds.delete(id));
+      albums = albums.filter(a => a.slug !== alb.slug);
+      if (curSlug === alb.slug) goAlbum(null);
+      else render();
+      toast(`Album "${alb.title}" berjaya dipadam ✓`);
+    } catch (err) {
+      toast('Gagal padam: ' + err.message, 'err', 6000);
+    }
+  }
+
+  async function deletePhotos(ids) {
+    const list = photos.filter(p => ids.includes(p.id));
+    if (!list.length) return 0;
+    let ok = 0;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      try {
+        toast(`Memadam ${i + 1}/${list.length}: ${p.file}...`, 'ok', 8000);
+        await drivePost({ action: 'deletePhoto', fileId: p.fileId });
+        syncGen++;
+        lastSig = '';
+        photos = photos.filter(x => x.id !== p.id);
+        selectedIds.delete(p.id);
+        blobCache.delete(favKey(p));
+        ok++;
+      } catch (err) {
+        toast(`Gagal padam ${p.file}: ${err.message}`, 'err', 6000);
+        break;
+      }
+    }
+    if (!selectedIds.size) selectMode = false;
+    render();
+    if (ok) toast(`${ok} gambar berjaya dipadam ✓`);
+    return ok;
+  }
+
+  /* Admin Modal & Full Settings Panel */
+  function fillSettings() {
+    $('sBrand').value = settings.brand || 'Fazz Nak Gambar';
+    $('sName').value = settings.name || 'MUHAMMAD FAZARI BIN SAPARIDIN';
+    $('sWa').value = settings.wa || '01154310610';
+    $('sBgPath').value = settings.bgPath || '';
+    $('sBgX').value = settings.bgX ?? 56;
+    $('sBgY').value = settings.bgY ?? 16;
+    $('sBgDim').value = settings.bgDim ?? 46;
+    $('sBgBlur').value = settings.bgBlur ?? 0;
+    $('sAccent').value = settings.accent || '#ff5a3c';
+    $('sLogoShape').value = settings.logoShape || 'rounded';
+    updBgLabels();
+    updBgDiag();
+
+    $('tShare').checked = settings.allowShare !== false;
+    $('tWa').checked = settings.allowWa !== false;
+    $('tDl').checked = settings.allowDl !== false;
+    $('tFav').checked = settings.allowFav !== false;
+    $('tFb').checked = settings.showFb !== false;
+    $('tNotice').checked = Boolean(settings.showNotice);
+    $('sNoticeTxt').value = settings.noticeTxt || '';
+
+    $('tNtfVisit').checked = settings.notifyVisit !== false;
+    $('tNtfDl').checked = settings.notifyDownload !== false;
+    $('tNtfFav').checked = settings.notifyFavorite !== false;
+    $('tNtfFb').checked = settings.notifyFeedback !== false;
+    $('tNtfIgnoreAdm').checked = settings.ignoreAdminEvents !== false;
+    $('tNtfGas').checked = settings.notifyGas !== false;
+    $('sNtfyTopic').value = settings.ntfyTopic || DEFAULT_NTFY_TOPIC || '';
+    $('sWebhookUrl').value = settings.webhookUrl || DEFAULT_WEBHOOK_URL || '';
+    $('sSyncUrl').value = settings.syncUrl || DEFAULT_SYNC_URL || '';
+
+    $('admDrvUrl').value = DEFAULT_DRIVE_URL.trim();
+    $('sDrvSecret').value = adminSecret || '';
+    $('admDrvResize').checked = driveResize;
+
+    if (lastError) {
+      $('admDrvDiag').className = 'diag err';
+      $('admDrvDiag').textContent = lastError;
+    } else if (loaded) {
+      $('admDrvDiag').className = 'diag ok';
+      $('admDrvDiag').textContent = `Disambung ✓ (${albums.length} album, ${photos.length} gambar)`;
+    } else {
+      $('admDrvDiag').className = 'diag';
+      $('admDrvDiag').textContent = 'Menunggu sync dari Google Apps Script...';
+    }
+
+    const sortedAlbs = sortByCreated(albums, 'newest');
+    $('sUpAlbum').innerHTML = sortedAlbs.length
+      ? sortedAlbs.map(a => `<option value="${esc(a.slug)}">${esc(a.title)}</option>`).join('')
+      : '<option value="">— Cipta album dulu —</option>';
+    if (curSlug && sortedAlbs.some(a => a.slug === curSlug)) $('sUpAlbum').value = curSlug;
+
+    $('sPhotoFilterAlb').innerHTML = '<option value="__all__">Semua Album</option>'
+      + sortedAlbs.map(a => `<option value="${esc(a.slug)}">${esc(a.title)}</option>`).join('');
+    if (admPhotoFilter !== '__all__' && !sortedAlbs.some(a => a.slug === admPhotoFilter)) admPhotoFilter = '__all__';
+    $('sPhotoFilterAlb').value = admPhotoFilter;
+
+    renderAdmPhotos();
+    renderNotifInbox();
+    renderAdmFb();
+    updNotifBadges();
+  }
+
+  function updBgLabels() {
+    $('lBgX').textContent = $('sBgX').value + '%';
+    $('lBgY').textContent = $('sBgY').value + '%';
+    $('lBgDim').textContent = $('sBgDim').value + '%';
+    $('lBgBlur').textContent = $('sBgBlur').value + 'px';
+  }
+  ['sBgX', 'sBgY', 'sBgDim', 'sBgBlur'].forEach(id => {
+    $(id).oninput = () => {
+      updBgLabels();
+      const r = document.documentElement.style;
+      r.setProperty('--bg-x', $('sBgX').value + '%');
+      r.setProperty('--bg-y', $('sBgY').value + '%');
+      r.setProperty('--bg-dim', String(+$('sBgDim').value / 100));
+      r.setProperty('--bg-blur', $('sBgBlur').value + 'px');
+    };
+  });
+
+  function renderAdmPhotos() {
+    const list = admPhotoFilter === '__all__' ? photos : photos.filter(p => p.slug === admPhotoFilter);
+    $('sPhotoCnt').textContent = String(list.length);
+    const g = $('sPhotoList'); g.innerHTML = '';
+    if (!list.length) {
+      g.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;text-align:center">Belum ada foto.</div>';
+      return;
+    }
+    list.slice(0, 120).forEach(p => {
+      const sel = selectedIds.has(p.id);
+      const r = document.createElement('div');
+      r.className = 'm-row' + (sel ? ' is-sel' : '');
+      const imgUrl = p.fileId ? driveThumb(p.fileId, 200) : p.viewUrl;
+      r.innerHTML = `
+        <input type="checkbox" class="m-chk js-sel" ${sel ? 'checked' : ''} aria-label="Pilih ${esc(p.file)}">
+        <div class="m-thumb"><img src="${esc(imgUrl)}" data-fid="${esc(p.fileId)}" data-w="200" data-fb2="${esc(p.viewUrl)}" referrerpolicy="no-referrer" alt=""></div>
+        <div style="flex:1;min-width:0;font-size:12px">
+          <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.file)}</div>
+          <div style="color:var(--muted);font-size:11px">${esc(p.slug)} • ${esc(fmtDate(p.ts))}</div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm js-d">Padam</button>`;
+      r.querySelector('.js-sel').onchange = e => {
+        if (e.target.checked) selectedIds.add(p.id); else selectedIds.delete(p.id);
+        r.classList.toggle('is-sel', e.target.checked);
+        updAdmSelBtns();
+        updBulkBar();
+      };
+      r.querySelector('.js-d').onclick = () => {
+        confirmAction(`Padam "${p.file}"?`, 'Fail ini akan dipindahkan ke Trash Google Drive dan dipadam dari Google Sheet.', async () => {
+          await deletePhotos([p.id]);
+          renderAdmPhotos();
+        });
+      };
+      g.appendChild(r);
+    });
+    if (list.length > 120) {
+      const n = document.createElement('div');
+      n.style.cssText = 'font-size:11.5px;color:var(--muted);text-align:center;padding:6px';
+      n.textContent = `Menunjukkan 120 daripada ${list.length} foto.`;
+      g.appendChild(n);
+    }
+    updAdmSelBtns();
+  }
+  function updAdmSelBtns() {
+    const n = selectedIds.size;
+    $('admSelDl').textContent = n ? `Download (${n})` : 'Download';
+    $('admSelDel').textContent = n ? `Padam (${n})` : 'Padam';
+  }
+
+  function switchAdmTab(tab) {
+    document.querySelectorAll('.atab').forEach(x => x.classList.toggle('active', x.dataset.at === tab));
+    document.querySelectorAll('.apane').forEach(p => p.classList.toggle('active', p.id === 'ap-' + tab));
+    if (tab === 'notify') {
+      renderNotifInbox();
+      renderAdmFb();
+    } else if (tab === 'photos') {
+      renderAdmPhotos();
+    }
+  }
+  document.querySelectorAll('.atab').forEach(b => b.onclick = () => switchAdmTab(b.dataset.at));
+
+  function updAdminModal() {
+    const on = Boolean(adminSecret);
+    $('admTitle').textContent = on ? `Settings — ${settings.brand || 'Fazz Nak Gambar'}` : 'Buka Mod Admin';
+    $('adminPanel').classList.toggle('wide', on);
+    $('admLoginPane').classList.toggle('hide', on);
+    $('admActivePane').classList.toggle('hide', !on);
+    $('adminMsg').textContent = '';
+    if (on) fillSettings();
+  }
+
+  $('adminBtn').onclick = () => { updAdminModal(); openM('adminModal'); };
+  $('eyeBtn').onclick = () => {
+    const inp = $('adminPwd');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  };
+  document.querySelectorAll('.js-eye').forEach(btn => {
+    btn.onclick = () => {
+      const inp = $(btn.dataset.target);
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+  });
+  $('adminForm').onsubmit = e => {
+    e.preventDefault();
+    const val = $('adminPwd').value.trim();
+    if (!val) { $('adminMsg').textContent = 'Sila masukkan ADMIN_SECRET.'; return; }
+    adminSecret = val;
+    ssSet(K_ADM_SEC, val);
+    $('adminPwd').value = '';
+    updAdminModal();
+    render();
+    toast('Mod Admin & Settings dibuka ✓');
+  };
+
+  $('admNewAlbBtn').onclick = () => { closeM('adminModal'); openAlbumModal(null); };
+  $('admOpenUpBtn').onclick = () => { closeM('adminModal'); openUploadModal(curSlug); };
+  const doLockAdmin = () => {
+    adminSecret = '';
+    ssDel(K_ADM_SEC);
+    closeM('adminModal');
+    render();
+    toast('Mod Admin dikunci.');
+  };
+  $('admLockBtn').onclick = doLockAdmin;
+  $('sLockBtn2').onclick = doLockAdmin;
+
+  /* Tab 1: Branding & BG events */
+  $('sBgFile').onchange = async e => {
+    const f = e.target.files?.[0];
+    if (f) { await idb.set('bg_blob', f); settings.hasBg = true; saveSet(); initBg(); toast('Latar belakang dikemas kini ✓'); }
+  };
+  $('sBgResetBtn').onclick = async () => { await idb.del('bg_blob'); settings.hasBg = false; settings.bgPath = ''; $('sBgPath').value = ''; saveSet(); initBg(); toast('Background direset.'); };
+  $('sLogoFile').onchange = async e => {
+    const f = e.target.files?.[0];
+    if (f) { await idb.set('logo_blob', f); settings.hasLogo = true; saveSet(); initLogo(); toast('Logo disimpan ✓'); }
+  };
+  $('sLogoResetBtn').onclick = async () => { await idb.del('logo_blob'); settings.hasLogo = false; saveSet(); initLogo(); toast('Logo direset.'); };
+  $('sSaveBrand').onclick = () => {
+    settings.brand = $('sBrand').value.trim() || 'Fazz Nak Gambar';
+    settings.name = $('sName').value.trim() || 'MUHAMMAD FAZARI BIN SAPARIDIN';
+    settings.wa = $('sWa').value.trim() || '01154310610';
+    settings.bgPath = $('sBgPath').value.trim();
+    settings.bgX = +$('sBgX').value;
+    settings.bgY = +$('sBgY').value;
+    settings.bgDim = +$('sBgDim').value;
+    settings.bgBlur = +$('sBgBlur').value;
+    settings.accent = $('sAccent').value || '#ff5a3c';
+    settings.logoShape = $('sLogoShape').value || 'rounded';
+    saveSet(); initBg(); initLogo(); render();
+    $('admTitle').textContent = `Settings — ${settings.brand}`;
+    $('sBrandMsg').textContent = 'Disimpan ✓';
+    setTimeout(() => $('sBrandMsg').textContent = '', 2000);
+  };
+
+  /* Tab 2: Photos events */
+  $('sPhotoFilterAlb').onchange = e => { admPhotoFilter = e.target.value; renderAdmPhotos(); };
+  $('sUpFiles').onchange = async e => {
+    const slug = $('sUpAlbum').value;
+    const files = e.target.files;
+    if (!slug) { $('sUpDiag').className = 'diag err'; $('sUpDiag').textContent = 'Sila cipta atau pilih album dulu.'; return; }
+    if (!files || !files.length) return;
+    $('sUpDiag').className = 'diag';
+    $('sUpDiag').textContent = `Membuka upload untuk ${files.length} gambar...`;
+    await uploadFilesToAlbum(slug, files);
+    e.target.value = '';
+    $('sUpDiag').className = 'diag ok';
+    $('sUpDiag').textContent = 'Proses upload selesai. Semak senarai foto di bawah.';
+    renderAdmPhotos();
+  };
+  $('admSelAll').onclick = () => {
+    const list = admPhotoFilter === '__all__' ? photos : photos.filter(p => p.slug === admPhotoFilter);
+    list.forEach(p => selectedIds.add(p.id));
+    renderAdmPhotos(); updBulkBar();
+  };
+  $('admSelClr').onclick = () => { selectedIds.clear(); selectMode = false; renderAdmPhotos(); updBulkBar(); };
+  $('admSelDl').onclick = () => { if (!selectedIds.size) { toast('Pilih gambar dahulu.', 'err'); return; } bulkDownload([...selectedIds]); };
+  $('admSelDel').onclick = () => {
+    const ids = [...selectedIds];
+    if (!ids.length) { toast('Pilih gambar dahulu.', 'err'); return; }
+    confirmAction(`Padam ${ids.length} gambar?`, 'Fail ini akan dipindahkan ke Trash Google Drive dan dipadam dari Google Sheet.', async () => {
+      await deletePhotos(ids);
+      renderAdmPhotos();
+    });
+  };
+
+  /* Tab 3: Features */
+  $('sSaveFeat').onclick = () => {
+    settings.allowShare = $('tShare').checked;
+    settings.allowWa = $('tWa').checked;
+    settings.allowDl = $('tDl').checked;
+    settings.allowFav = $('tFav').checked;
+    settings.showFb = $('tFb').checked;
+    settings.showNotice = $('tNotice').checked;
+    settings.noticeTxt = $('sNoticeTxt').value.trim();
+    saveSet(); render();
+    $('sFeatMsg').textContent = 'Disimpan ✓';
+    setTimeout(() => $('sFeatMsg').textContent = '', 2000);
+  };
+
+  /* Tab 4: Notification & Feedback */
+  function readNotifInputs() {
+    settings.notifyVisit = $('tNtfVisit').checked;
+    settings.notifyDownload = $('tNtfDl').checked;
+    settings.notifyFavorite = $('tNtfFav').checked;
+    settings.notifyFeedback = $('tNtfFb').checked;
+    settings.ignoreAdminEvents = $('tNtfIgnoreAdm').checked;
+    settings.notifyGas = $('tNtfGas').checked;
+    settings.ntfyTopic = $('sNtfyTopic').value.trim();
+    settings.webhookUrl = $('sWebhookUrl').value.trim();
+    saveSet();
+  }
+  $('sNtfSaveBtn').onclick = () => {
+    readNotifInputs();
+    $('notifDiag').className = 'diag ok';
+    $('notifDiag').textContent = 'Tetapan notifikasi disimpan pada peranti ini ✓';
+    toast('Tetapan notifikasi disimpan ✓');
+  };
+  $('sNtfTestBtn').onclick = async () => {
+    readNotifInputs();
+    const diag = $('notifDiag');
+    diag.className = 'diag';
+    diag.textContent = 'Menghantar notifikasi ujian...';
+    const res = await notifyEvent('test', {
+      albumTitle: 'Ujian Sistem Notifikasi',
+      details: 'Ini ialah notifikasi ujian dari panel Settings Fazz Nak Gambar.'
+    }, { force: true, report: true });
+    if (res && res.length) {
+      diag.className = 'diag ok';
+      diag.textContent = 'Hasil ujian: ' + res.join(' • ');
+    } else {
+      diag.className = 'diag';
+      diag.textContent = 'Disimpan ke Inbox Aktiviti lokal. Isi ntfy.sh / Webhook / tambah kod logEvent dalam Code.gs untuk terima alert di telefon.';
+    }
+  };
+  $('sBrowserNtfBtn').onclick = async () => {
+    if (typeof Notification === 'undefined') { toast('Browser ini tidak menyokong notifikasi.', 'err'); return; }
+    const p = await Notification.requestPermission();
+    $('notifDiag').className = p === 'granted' ? 'diag ok' : 'diag err';
+    $('notifDiag').textContent = p === 'granted' ? 'Notifikasi browser dibenarkan ✓' : 'Izin notifikasi ditolak / ditutup.';
+  };
+  $('sCopyGasSnippet').onclick = e => copyText(CODE_GS_SNIPPET, e.currentTarget, 'Kod tambahan Code.gs disalin ✓');
+  $('sCopyNtfConstBtn').onclick = e => {
+    readNotifInputs();
+    const escStr = s => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const block = [
+      `const DEFAULT_NTFY_TOPIC = '${escStr(settings.ntfyTopic)}';`,
+      `const DEFAULT_WEBHOOK_URL = '${escStr(settings.webhookUrl)}';`,
+      `const DEFAULT_SYNC_URL = '${escStr(settings.syncUrl)}';`
+    ].join('\n');
+    copyText(block, e.currentTarget, 'Baris config disalin — tampal di bahagian atas script index.html ✓');
+  };
+  document.querySelectorAll('#notifFilterPills .fp-btn').forEach(b => b.onclick = () => {
+    notifFilter = b.dataset.nf;
+    document.querySelectorAll('#notifFilterPills .fp-btn').forEach(x => x.classList.toggle('active', x === b));
+    renderNotifInbox();
+  });
+  $('sNotifReadBtn').onclick = () => {
+    notifSeenTs = Date.now();
+    lsSet(K_NOTIF_SEEN, String(notifSeenTs));
+    updNotifBadges();
+    renderNotifInbox();
+    toast('Semua notifikasi ditandakan dibaca ✓');
+  };
+  $('sNotifClrBtn').onclick = () => {
+    confirmAction('Kosongkan Inbox Aktiviti?', 'Semua log aktiviti lokal pada peranti ini akan dipadam.', () => {
+      notifList = [];
+      saveNotif();
+      updNotifBadges();
+      renderNotifInbox();
+    });
+  };
+  $('sSyncNow').onclick = () => {
+    settings.syncUrl = $('sSyncUrl').value.trim();
+    saveSet();
+    syncExternalFeedback();
+  };
+  $('sSyncClr').onclick = () => {
+    $('sSyncUrl').value = settings.syncUrl = '';
+    saveSet();
+    $('sSyncDiag').className = 'diag';
+    $('sSyncDiag').textContent = 'Mod lokal / Google Drive aktif.';
+  };
+
+  /* Tab 5: Security & Backup */
+  $('sExpBtn').onclick = () => {
+    const a = document.createElement('a');
+    const payload = { settings, albums: [], feedback: feedbackList, notifications: notifList, favorites: [...favs] };
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    a.download = 'fng-backup-v5.json';
+    a.click();
+    toast('Fail backup dimuat turun ✓');
+  };
+  $('sImpFile').onchange = async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.settings) settings = Object.assign({}, DEF_SET, d.settings);
+      if (Array.isArray(d.feedback)) feedbackList = d.feedback;
+      if (Array.isArray(d.notifications)) notifList = d.notifications;
+      if (Array.isArray(d.favorites)) { d.favorites.forEach(x => favs.add(String(x))); saveFavs(); }
+      saveSet(); saveFb(); saveNotif(); initBg(); initLogo(); fillSettings(); render();
+      $('sDataMsg').textContent = 'Backup berjaya diimport ✓';
+    } catch (err) {
+      $('sDataMsg').className = 'msg err';
+      $('sDataMsg').textContent = 'Fail JSON tidak sah.';
+    }
+    e.target.value = '';
+  };
+  $('sResetBtn').onclick = () => {
+    confirmAction('Reset Tetapan Asal?', 'Semua tetapan visual & ciri dikembalikan ke asal (sambungan Google Drive & log kekal selamat).', () => {
+      settings = Object.assign({}, DEF_SET);
+      saveSet(); initBg(); initLogo(); fillSettings(); render();
+      toast('Tetapan dikembalikan ke asal.');
+    });
+  };
+
+  /* Tab 6: Google Drive */
+  $('admDrvResize').onchange = e => {
+    driveResize = e.target.checked;
+    lsSet(K_RESIZE, driveResize ? '1' : '0');
+  };
+  $('admSaveTestBtn').onclick = async () => {
+    const diag = $('admDrvDiag');
+    const uErr = checkDriveUrlError(driveUrl);
+    if (uErr) {
+      diag.className = 'diag err';
+      diag.textContent = uErr;
+      return;
+    }
+    const newSec = $('sDrvSecret').value.trim();
+    if (newSec) { adminSecret = newSec; ssSet(K_ADM_SEC, newSec); }
+    lsDel(K_DRIVE_URL);
+    driveResize = $('admDrvResize').checked;
+    lsSet(K_RESIZE, driveResize ? '1' : '0');
+    const btn = $('admSaveTestBtn');
+    btn.disabled = true;
+    btn.textContent = 'Menguji...';
+    diag.className = 'diag';
+    diag.textContent = 'Menguji sambungan ke Google Apps Script...';
+    const ok = await syncData({ silent: false });
+    btn.disabled = false;
+    btn.textContent = 'Simpan & Uji Sync';
+    if (ok) {
+      diag.className = 'diag ok';
+      diag.textContent = `Berjaya sambung ✓ (${albums.length} album, ${photos.length} gambar)`;
+      $('sDrvMsg').textContent = 'Disambung & disimpan ✓';
+    } else {
+      diag.className = 'diag err';
+      diag.textContent = lastError || 'Sambungan gagal.';
+      $('sDrvMsg').textContent = '';
+    }
+    fillSettings();
+  };
+  $('sDrvGoUpload').onclick = () => switchAdmTab('photos');
+  $('sDrvCopyConst').onclick = e => {
+    const u = DEFAULT_DRIVE_URL.trim();
+    const uErr = checkDriveUrlError(u);
+    if (uErr) { $('sDrvMsg').className = 'msg err'; $('sDrvMsg').textContent = uErr; return; }
+    copyText(`const DEFAULT_DRIVE_URL = '${u.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}';`, e.currentTarget);
+  };
+  $('sDrvClear').onclick = () => {
+    toast('URL Google Drive dikunci tetap dalam index.html.', 'ok');
+  };
+
+  /* Public Feedback Modal events */
+  $('openFbBtn').onclick = () => {
+    $('fbMsg').textContent = '';
+    $('fbForm').reset();
+    fbRate = 5;
+    $('fbRateLbl').textContent = '5 / 5';
+    document.querySelectorAll('#fbStars .star-btn').forEach(x => x.classList.add('active'));
+    openM('feedbackModal');
+  };
+  document.querySelectorAll('#fbStars .star-btn').forEach(b => b.onclick = () => {
+    fbRate = +b.dataset.s;
+    $('fbRateLbl').textContent = `${fbRate} / 5`;
+    document.querySelectorAll('#fbStars .star-btn').forEach(x => x.classList.toggle('active', +x.dataset.s <= fbRate));
+  });
+  document.querySelectorAll('#fbSortPills .fp-btn').forEach(b => b.onclick = () => {
+    fbSort = b.dataset.fbs;
+    const alb = albums.find(a => a.slug === curSlug);
+    if (alb) renderFeedbackWall(alb);
+  });
+  $('fbMoreBtn').onclick = () => {
+    fbLim += 6;
+    const alb = albums.find(a => a.slug === curSlug);
+    if (alb) renderFeedbackWall(alb);
+  };
+  $('fbForm').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('fbName').value.trim();
+    const contact = $('fbContact').value.trim();
+    const comment = $('fbComment').value.trim();
+    if (!name || !comment) {
+      $('fbMsg').className = 'msg err';
+      $('fbMsg').textContent = 'Sila isi Nama dan Komen.';
+      return;
+    }
+    const btn = $('fbSubmitBtn');
+    btn.disabled = true; btn.textContent = 'Menghantar...';
+    const alb = albums.find(a => a.slug === curSlug);
+    const fbObj = {
+      id: `fb-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      slug: curSlug || '',
+      albumTitle: alb ? alb.title : (curSlug || 'Umum'),
+      name,
+      contact,
+      rating: fbRate,
+      comment,
+      ts: Date.now(),
+      pinned: false,
+      reply: ''
+    };
+    feedbackList.unshift(fbObj);
+    saveFb();
+
+    /* Push to optional Firebase / external sync endpoint */
+    const sUrl = getSyncUrl();
+    if (sUrl && /^https?:\/\//i.test(sUrl)) {
+      fetch(sUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fbObj)
+      }).catch(() => {});
+    }
+
+    /* Hantar notifikasi feedback baru kepada pemilik */
+    await notifyEvent('feedback', {
+      albumSlug: fbObj.slug,
+      albumTitle: fbObj.albumTitle,
+      details: `${fbObj.name} (${fbObj.rating}★)${fbObj.contact ? ' [' + fbObj.contact + ']' : ''}: "${fbObj.comment}"`,
+      fbRecord: fbObj
+    }, { force: false });
+
+    btn.disabled = false; btn.textContent = 'Hantar Feedback';
+    $('fbMsg').className = 'msg ok';
+    $('fbMsg').textContent = 'Terima kasih! Feedback berjaya dihantar ✓';
+    render();
+    setTimeout(() => closeM('feedbackModal'), 700);
+  };
+
+  /* Wire UI Events */
+  $('brandLink').onclick = e => {
+    e.preventDefault();
+    if (!curSlug) return;
+    if (adminSecret) goAlbum(null);
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  $('backBtn').onclick = () => {
+    if (adminSecret) goAlbum(null);
+  };
+  $('copyAlbBtn').onclick = e => { if (curSlug) copyText(shareUrl(curSlug), e.currentTarget); };
+  $('refreshBtn').onclick = () => syncData({ silent: false });
+
+  $('albNewBtn').onclick = () => openAlbumModal(null);
+  $('albUploadBtn').onclick = () => openUploadModal(null);
+  $('phoUpBtn').onclick = () => openUploadModal(curSlug);
+  $('phoEditAlbBtn').onclick = () => {
+    const alb = albums.find(a => a.slug === curSlug);
+    if (alb) openAlbumModal(alb);
+  };
+  $('phoDelAlbBtn').onclick = () => {
+    const alb = albums.find(a => a.slug === curSlug);
+    if (!alb) return;
+    confirmAction(
+      `Padam album "${alb.title}"?`,
+      'Folder album & semua gambar di dalamnya akan dipindahkan ke Trash Google Drive dan dibuang dari Google Sheet.',
+      () => deleteAlbum(alb)
+    );
+  };
+
+  $('selectModeBtn').onclick = () => {
+    if (selectMode || selectedIds.size > 0) {
+      selectMode = false;
+      selectedIds.clear();
+    } else {
+      selectMode = true;
+    }
+    render();
+  };
+
+  $('favFilterBtn').onclick = () => {
+    favOnly = !favOnly;
+    const alb = albums.find(a => a.slug === curSlug);
+    if (alb) renderPhotos(alb);
+    updBulkBar();
+  };
+
+  $('phoUpInput').onchange = e => {
+    if (curSlug && e.target.files && e.target.files.length) uploadFilesToAlbum(curSlug, e.target.files);
+  };
+  $('upFileInput').onchange = e => {
+    const slug = $('upAlbumSelect').value;
+    if (e.target.files && e.target.files.length) uploadFilesToAlbum(slug, e.target.files);
+  };
+
+  /* Drag and drop support */
+  function wireDrop(el, getSlug) {
+    el.addEventListener('dragover', e => {
+      if (!adminSecret) return;
+      e.preventDefault();
+      el.classList.add('drag-over');
+    });
+    el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+    el.addEventListener('drop', e => {
+      el.classList.remove('drag-over');
+      if (!adminSecret) return;
+      e.preventDefault();
+      const dt = e.dataTransfer;
+      if (dt && dt.files && dt.files.length) uploadFilesToAlbum(getSlug(), dt.files);
+    });
+  }
+  wireDrop($('upDropZone'), () => $('upAlbumSelect').value);
+  wireDrop($('phoDropHint'), () => curSlug);
+  wireDrop($('photosView'), () => curSlug);
+
+  $('albSortBtn').onclick = () => {
+    albSort = albSort === 'newest' ? 'oldest' : 'newest';
+    lsSet(K_ALB_SORT, albSort);
+    renderAlbums();
+  };
+  $('phoSortBtn').onclick = () => {
+    phoSort = phoSort === 'newest' ? 'oldest' : 'newest';
+    lsSet(K_PHO_SORT, phoSort);
+    const alb = albums.find(a => a.slug === curSlug);
+    if (alb) renderPhotos(alb);
+  };
+  $('albSearch').oninput = () => renderAlbums();
+
+  document.querySelectorAll('#gridPresets .preset-btn').forEach(b => {
+    b.onclick = () => setCols(b.dataset.c);
+  });
+  $('gridSlider').oninput = e => setCols(e.target.value);
+  $('gridCustom').oninput = e => {
+    const v = Number(e.target.value);
+    if (v >= 1 && v <= 20) setCols(v);
+  };
+  $('gridCustom').onblur = () => setCols($('gridCustom').value || cols);
+
+  $('bulkAllBtn').onclick = () => {
+    lbList.forEach(p => selectedIds.add(p.id));
+    selectMode = true;
+    render();
+  };
+  $('bulkClrBtn').onclick = () => {
+    selectedIds.clear();
+    selectMode = false;
+    render();
+  };
+  $('bulkDlBtn').onclick = () => bulkDownload([...selectedIds]);
+  $('bulkDelBtn').onclick = () => {
+    const ids = [...selectedIds];
+    if (!ids.length) return;
+    confirmAction(
+      `Padam ${ids.length} gambar?`,
+      'Gambar ini akan dipindahkan ke Trash Google Drive dan dipadam dari Google Sheet.',
+      () => deletePhotos(ids)
+    );
+  };
+
+  /* Boot */
+  curSlug = readSlug();
+  setCols(cols, false);
+  applyChrome();
+  initBg();
+  initLogo();
+  render();
+  syncData({ silent: false }).then(() => {
+    trackVisit(curSlug);
+  });
+  if (getSyncUrl()) syncExternalFeedback();
+  setInterval(() => {
+    const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (!document.hidden && !uploadBusy && !dlAbort && !document.querySelector('.modal.open') && !typing) {
+      syncData({ silent: true });
+    }
+  }, POLL_MS);
+})();
+</script>
+</body>
+</html>
